@@ -1,0 +1,3 @@
+measure,days,mape_pct,month_error_pct,interval_coverage_pct
+Daily endpoint events,29,3.7180251274878797,-0.019969144536580163,93.10344827586206
+Mean hourly distinct aircraft,29,3.6227866962503423,0.13250619214908443,96.55172413793103

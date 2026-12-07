@@ -1,0 +1,5 @@
+bias,indicator,value
+Equipment,Eligible regional connections without an aircraft type code,"127,304 of 635,744 (20.0 %)"
+Edge effects,Flights touching the region with only one endpoint inside,"179,602 of 815,919 (22.0 %)"
+Calendar,Weekdays occurring 5 times,"2019: Mon, Tue · 2020: Wed, Thu"
+Coverage,"100 km cells (≥ 30 endpoints) whose 5th-percentile endpoint altitude is above 3,000 m",2019: 41.7 % · 2020: 9.9 %

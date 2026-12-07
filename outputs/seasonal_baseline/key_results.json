@@ -1,0 +1,56 @@
+{
+  "fit": {
+    "endpoint_events": {
+      "train_days": 180,
+      "r2": 0.822,
+      "resid_sd_pct": 4.58,
+      "year_2020_effect_pct": 5.55
+    },
+    "mean_hourly_aircraft": {
+      "train_days": 180,
+      "r2": 0.827,
+      "resid_sd_pct": 4.49,
+      "year_2020_effect_pct": 5.33
+    }
+  },
+  "backtest_feb2020": {
+    "Daily endpoint events": {
+      "days": 29,
+      "mape_pct": 3.72,
+      "month_error_pct": -0.02,
+      "interval_coverage_pct": 93.1
+    },
+    "Mean hourly distinct aircraft": {
+      "days": 29,
+      "mape_pct": 3.62,
+      "month_error_pct": 0.13,
+      "interval_coverage_pct": 96.55
+    }
+  },
+  "covid_effect": {
+    "Daily endpoint events": {
+      "observed_apr2020": 168976.0,
+      "expected_apr2020": 1358285.13,
+      "april2019": 1283260.0,
+      "naive_change_pct": -86.83,
+      "covid_effect_pct": -87.56,
+      "ci_low": -88.52,
+      "ci_high": -86.57,
+      "expected_vs_2019_pct": 5.85,
+      "march_effect_pct": -38.36,
+      "onset_date": "2020-03-11"
+    },
+    "Mean hourly distinct aircraft": {
+      "observed_apr2020": 6023.04,
+      "expected_apr2020": 52321.33,
+      "april2019": 49544.83,
+      "naive_change_pct": -87.84,
+      "covid_effect_pct": -88.49,
+      "ci_low": -89.35,
+      "ci_high": -87.57,
+      "expected_vs_2019_pct": 5.6,
+      "march_effect_pct": -38.94,
+      "onset_date": "2020-03-11"
+    }
+  }
+}

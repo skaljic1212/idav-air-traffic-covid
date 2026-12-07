@@ -1,0 +1,237 @@
+{
+  "gap_sensitivity_pct": {
+    "5": 3.166,
+    "10": 3.166,
+    "15": 0.0,
+    "20": -3.151,
+    "30": -8.839,
+    "45": -15.648,
+    "60": -21.61
+  },
+  "night_share_median": {
+    "2019": 10.66,
+    "2020": 11.72
+  },
+  "maup": [
+    {
+      "year": 2019,
+      "pair": "50 \u2192 100 km",
+      "occupied_cells": 1010,
+      "rho_endpoints": 1.0,
+      "rho_presences": 1.0,
+      "presence_inflation_pct": 0.3882
+    },
+    {
+      "year": 2020,
+      "pair": "50 \u2192 100 km",
+      "occupied_cells": 861,
+      "rho_endpoints": 1.0,
+      "rho_presences": 0.9999,
+      "presence_inflation_pct": 1.5782
+    },
+    {
+      "year": 2019,
+      "pair": "100 \u2192 200 km",
+      "occupied_cells": 267,
+      "rho_endpoints": 1.0,
+      "rho_presences": 1.0,
+      "presence_inflation_pct": 0.5521
+    },
+    {
+      "year": 2020,
+      "pair": "100 \u2192 200 km",
+      "occupied_cells": 259,
+      "rho_endpoints": 1.0,
+      "rho_presences": 0.9999,
+      "presence_inflation_pct": 2.1299
+    },
+    {
+      "year": 2019,
+      "pair": "50 \u2192 200 km",
+      "occupied_cells": 267,
+      "rho_endpoints": 1.0,
+      "rho_presences": 0.9999,
+      "presence_inflation_pct": 0.9425
+    },
+    {
+      "year": 2020,
+      "pair": "50 \u2192 200 km",
+      "occupied_cells": 259,
+      "rho_endpoints": 1.0,
+      "rho_presences": 0.9998,
+      "presence_inflation_pct": 3.7418
+    }
+  ],
+  "tests": [
+    {
+      "test": "Kruskal\u2013Wallis",
+      "question": "2019: endpoint events differ between the 24 UTC hours",
+      "statistic": 653.09173,
+      "p_value": 0.0,
+      "effect_size": 0.908333,
+      "effect": "\u03b5\u00b2",
+      "n": 720
+    },
+    {
+      "test": "Kruskal\u2013Wallis",
+      "question": "2020: endpoint events differ between the 24 UTC hours",
+      "statistic": 610.193855,
+      "p_value": 0.0,
+      "effect_size": 0.84867,
+      "effect": "\u03b5\u00b2",
+      "n": 720
+    },
+    {
+      "test": "Mann\u2013Whitney U",
+      "question": "2019: daytime vs night hours (endpoint events)",
+      "statistic": 88790.5,
+      "p_value": 0.0,
+      "effect_size": -0.826965,
+      "effect": "rank-biserial r",
+      "n": 720
+    },
+    {
+      "test": "Mann\u2013Whitney U",
+      "question": "2020: daytime vs night hours (endpoint events)",
+      "statistic": 84830.0,
+      "p_value": 0.0,
+      "effect_size": -0.745473,
+      "effect": "rank-biserial r",
+      "n": 720
+    },
+    {
+      "test": "Mann\u2013Whitney U",
+      "question": "Night share of daily endpoints, 2020 vs 2019",
+      "statistic": 606.0,
+      "p_value": 0.021506,
+      "effect_size": -0.346667,
+      "effect": "rank-biserial r",
+      "n": 60
+    },
+    {
+      "test": "Mann\u2013Whitney U",
+      "question": "Per-cell change: night-active group (median -93.4 %) vs daytime group (median -91.8 %)",
+      "statistic": 779.0,
+      "p_value": 0.289458,
+      "effect_size": 0.154639,
+      "effect": "rank-biserial r",
+      "n": 116
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2019, 50 \u2192 100 km: rank of aircraft presences, aggregated fine vs native coarse",
+      "statistic": 0.999965,
+      "p_value": NaN,
+      "effect_size": 0.999965,
+      "effect": "\u03c1",
+      "n": 1010
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2020, 50 \u2192 100 km: rank of aircraft presences, aggregated fine vs native coarse",
+      "statistic": 0.99986,
+      "p_value": NaN,
+      "effect_size": 0.99986,
+      "effect": "\u03c1",
+      "n": 861
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2019, 100 \u2192 200 km: rank of aircraft presences, aggregated fine vs native coarse",
+      "statistic": 0.999956,
+      "p_value": NaN,
+      "effect_size": 0.999956,
+      "effect": "\u03c1",
+      "n": 267
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2020, 100 \u2192 200 km: rank of aircraft presences, aggregated fine vs native coarse",
+      "statistic": 0.999918,
+      "p_value": NaN,
+      "effect_size": 0.999918,
+      "effect": "\u03c1",
+      "n": 259
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2019, 50 \u2192 200 km: rank of aircraft presences, aggregated fine vs native coarse",
+      "statistic": 0.999884,
+      "p_value": NaN,
+      "effect_size": 0.999884,
+      "effect": "\u03c1",
+      "n": 267
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2020, 50 \u2192 200 km: rank of aircraft presences, aggregated fine vs native coarse",
+      "statistic": 0.999822,
+      "p_value": NaN,
+      "effect_size": 0.999822,
+      "effect": "\u03c1",
+      "n": 259
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2019: endpoints vs aircraft presences per occupied 100 km cell",
+      "statistic": 0.999741,
+      "p_value": NaN,
+      "effect_size": 0.999741,
+      "effect": "\u03c1",
+      "n": 1010
+    },
+    {
+      "test": "Spearman \u03c1",
+      "question": "2020: endpoints vs aircraft presences per occupied 100 km cell",
+      "statistic": 0.999006,
+      "p_value": NaN,
+      "effect_size": 0.999006,
+      "effect": "\u03c1",
+      "n": 861
+    }
+  ],
+  "local_peak_hour": {
+    "2019": 11,
+    "2020": 15
+  },
+  "local_share_06_09": {
+    "2019": 14.08,
+    "2020": 9.82
+  },
+  "local_share_17_21": {
+    "2019": 22.58,
+    "2020": 18.83
+  },
+  "cells_poor_low_coverage_pct": {
+    "2019": 41.7,
+    "2020": 9.9
+  },
+  "edge": {
+    "flights_touching_region": 815919,
+    "both_endpoints_inside": 636317,
+    "one_endpoint_inside": 179602,
+    "one_endpoint_inside_pct": 22.012234057547378
+  },
+  "weekday_mix": {
+    "2019": {
+      "Mon": 5,
+      "Tue": 5,
+      "Wed": 4,
+      "Thu": 4,
+      "Fri": 4,
+      "Sat": 4,
+      "Sun": 4
+    },
+    "2020": {
+      "Wed": 5,
+      "Thu": 5,
+      "Fri": 4,
+      "Sat": 4,
+      "Sun": 4,
+      "Mon": 4,
+      "Tue": 4
+    }
+  },
+  "repeat_factor_median": 1.0062,
+  "repeat_factor_max": 1.3278
+}

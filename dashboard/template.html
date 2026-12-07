@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDAV · Air traffic over Europe, April 2019 vs April 2020</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f7f8; --surface-1: #ffffff; --border: #dcdfe3;
+  --text-primary: #191919; --text-secondary: #5f6368; --grid: #e6e8eb;
+  --zero: #ebedef; --nodata: #d9dce0; --outline: #4a5562; --border-line: #8a95a3;
+  --series-2019: #257de0; --series-2020: #f47230; --accent: #191919;
+  --ok: #0a7d1f; --bad: #c62f30;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111213; --surface-1: #191919; --border: #33363a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2c2f;
+    --zero: #26282b; --nodata: #34373b; --outline: #b9c2cc; --border-line: #6b7480;
+    --series-2019: #338ced; --series-2020: #e76624; --accent: #efefef;
+    --ok: #3cc455; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 20px 24px 40px; }
+h1 { font-size: 20px; margin: 0 0 2px; font-weight: 650; }
+.sub { color: var(--text-secondary); margin: 0 0 16px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; margin-bottom: 14px; }
+.ctl label.h { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.ctl.off { opacity: .4; pointer-events: none; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--text-primary); padding: 6px 12px; cursor: pointer; font: inherit; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface-1); }
+.seg button:disabled { opacity: .4; cursor: default; }
+select, input[type=range] { font: inherit; }
+select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+input[type=range] { width: 220px; vertical-align: middle; }
+.hourlbl { display: inline-block; min-width: 190px; margin-left: 8px; }
+.btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 5px 10px; cursor: pointer; font: inherit; }
+.chk { font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi .lbl { font-size: 12px; color: var(--text-secondary); }
+.kpi .val { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .note { font-size: 12px; color: var(--text-secondary); }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; margin-bottom: 14px; }
+.mapwrap { position: relative; }
+canvas#map { width: 100%; display: block; cursor: crosshair; border-radius: 6px; }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+.legend canvas { height: 12px; width: 260px; border-radius: 3px; }
+.sw { display: inline-block; width: 14px; height: 12px; border-radius: 3px; vertical-align: -2px; border: 1px solid var(--border); }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 5; }
+.tip b { font-variant-numeric: tabular-nums; }
+.details h2, .chartcard h2 { font-size: 15px; margin: 0 0 8px; }
+.details dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0 0 10px; }
+.details dt { color: var(--text-secondary); }
+.details dd { margin: 0; font-variant-numeric: tabular-nums; }
+.big { font-size: 22px; font-weight: 650; }
+.prov { background: var(--surface-0); border-radius: 6px; padding: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.muted { color: var(--text-secondary); font-size: 12.5px; }
+.chartcard .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+svg#line { width: 100%; height: 300px; display: block; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+.lg { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 12.5px; }
+.lg i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+table.t { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+table.t td, table.t th { padding: 3px 10px; border-bottom: 1px solid var(--grid); text-align: right; }
+.notes { margin-top: 14px; font-size: 12.5px; color: var(--text-secondary); }
+.notes li { margin-bottom: 3px; }
+@media (max-width: 1000px) { .main { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>Air traffic over Europe — April 2019 vs April 2020</h1>
+  <p class="sub">OpenSky flight lists · first and last detection of each flight · EPSG:6933 rectangle (≈ 14.5° W – 35.0° E, 35.2° – 64.1° N) · all times UTC</p>
+
+  <div class="card controls" role="group" aria-label="Controls">
+    <div class="ctl"><label class="h">Map shows</label>
+      <div class="seg" id="metric"><button data-v="ac" title="distinct_aircraft">Distinct aircraft</button><button data-v="ev" title="endpoint_events">Endpoint events</button><button data-v="chg" title="monthly aircraft presences, 2020 vs 2019">Change 2019→2020</button></div></div>
+    <div class="ctl" id="cYear"><label class="h">Year</label>
+      <div class="seg" id="year"><button data-v="2019">2019</button><button data-v="2020">2020</button></div></div>
+    <div class="ctl" id="cDay"><label class="h" for="day">Day (April)</label><select id="day"></select></div>
+    <div class="ctl" id="cHour"><label class="h" for="hour">UTC hour</label>
+      <input type="range" id="hour" min="0" max="23" step="1"><span class="hourlbl mono" id="hourlbl"></span>
+      <button class="btn" id="play" title="Step through the hours of the day">▶ Play</button></div>
+    <div class="ctl"><label class="h">Grid</label>
+      <div class="seg" id="grid"><button data-v="50">50 km</button><button data-v="100">100 km</button><button data-v="200">200 km</button></div></div>
+    <div class="ctl" id="cBand"><label class="h">Altitude at detection</label>
+      <div class="seg" id="band"><button data-v="all">All</button><button data-v="0">≤ 1 km</button><button data-v="1">1–3 km</button><button data-v="2">&gt; 3 km</button><button data-v="3">Unknown</button></div></div>
+    <div class="ctl"><label class="h">Layers</label>
+      <label class="chk" title="Cells where even the lowest 5 % of detections are above 3,000 m"><input type="checkbox" id="cov"> Poor low-level coverage</label><br>
+      <select id="flight" style="margin-top:6px"><option value="">Example flight: none</option></select></div>
+    <div class="ctl"><button class="btn" id="ref" title="15 Apr 2019, 14:00 UTC, 100 km, cell 786 → expected 42 / 45">Reference check (cell 786)</button></div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="lbl" id="kAcL"></div><div class="val" id="kAc">–</div><div class="note" id="kAcN"></div></div>
+    <div class="card kpi"><div class="lbl" id="kEvL"></div><div class="val" id="kEv">–</div><div class="note" id="kEvN"></div></div>
+    <div class="card kpi" id="kCmpCard"><div class="lbl">Other year, same hour · <select id="cmp" style="padding:1px 4px;font-size:12px"><option value="weekday">same weekday</option><option value="date">same date</option></select></div><div class="val" id="kCmp">–</div><div class="note" id="kCmpNote"></div></div>
+    <div class="card kpi" id="kChkCard"><div class="lbl">Check: sum over cells</div><div class="val" id="kChk" style="font-size:18px">–</div><div class="note" id="kChkNote"></div></div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="mapwrap"><canvas id="map" aria-label="Grid map"></canvas><div class="tip" id="tip"></div></div>
+      <div class="legend"><span id="legTitle"></span><span id="legMin"></span><canvas id="legend" width="260" height="12"></canvas><span id="legMax"></span>
+        <span id="legZero"></span><span id="legNote"></span></div>
+      <div class="muted" id="flightInfo" style="margin-top:6px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card details" id="details" aria-live="polite"></div>
+      <div class="card details"><h2 id="histTitle"></h2><svg id="hist" style="width:100%;height:190px;display:block"></svg><div class="muted" id="histNote"></div></div>
+    </div>
+  </div>
+
+  <div class="card chartcard">
+    <div class="row">
+      <h2 id="lineTitle"></h2>
+      <div><div class="seg" id="scope"><button data-v="region">Whole region</button><button data-v="cell">Selected cell</button></div>
+        <button class="btn" id="tblBtn" style="margin-left:8px">Table</button></div>
+    </div>
+    <div><span class="lg"><i style="background:var(--series-2019)"></i>April 2019</span><span class="lg"><i style="background:var(--series-2020)"></i>April 2020</span><span class="muted" id="lineNote"></span></div>
+    <div style="position:relative"><svg id="line" role="img"></svg><div class="tip" id="ltip"></div></div>
+    <div id="tbl" hidden></div>
+  </div>
+
+  <ul class="notes">
+    <li>The data holds only the <b>first and last detection</b> of each flight, mostly near airports. A cell with no row in <code>europe_cell_hours.parquet</code> has 0 recorded detections; aircraft may still have flown over it between detections.</li>
+    <li>Cells are joined to their geometry on <code>grid_km</code> + <code>cell_id</code> (<code>europe_cells.csv</code>). Bounds are in metres (EPSG:6933); lon/lat corners are converted with pyproj.</li>
+    <li>The regional aircraft total comes from <code>europe_hours.csv</code>, because one aircraft can appear in several cells in the same hour. The sum of endpoint events over cells equals the regional total on every grid.</li>
+    <li>Hourly mean = sum of that hour over all 30 days / 30 (days without a row count as 0). In April, CEST = UTC+2.</li>
+    <li>Altitude filter: endpoints by altitude at detection (<code>europe_cell_hours_by_altitude.parquet</code>, <code>europe_hours_by_altitude.csv</code>). Coverage layer: hatched cells are those where even the lowest 5 % of detections were above 3,000 m (<code>europe_cell_coverage.csv</code>), i.e. low-flying aircraft are rarely seen there.</li>
+    <li>Example flights: the six documented first–last connections (<code>selected_connections.csv</code>). The dashed line only joins the two detections; it is not the route flown.</li>
+    <li>Change view: monthly aircraft presences (sum of hourly distinct aircraft) per cell, 2020 vs 2019. Cells with fewer than 300 presences in April 2019 are not compared. White = same change as the whole region.</li>
+    <li>1 April 2019 was a Monday, 1 April 2020 a Wednesday. Easter: 21 April 2019 and 12 April 2020. OpenSky receiver coverage differs between the years; see <code>04_evaluation.ipynb</code>.</li>
+  </ul>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const [X0, X1, Y0, Y1] = DATA.bounds;
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EASTER = { 2019: 21, 2020: 12 };
+const MIN_PRES = 300;
+const RAMP = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
+const DIV_NEG = ["#f4f4f4", "#f8c9b4", "#f19774", "#e0603f", "#b8312a", "#7f1d1d"];  // fell more than the region
+const DIV_POS = ["#f4f4f4", "#c6dcf5", "#8cbaee", "#4f93e0", "#2369c0", "#0e3d7e"];  // fell less than the region
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const pad = n => String(n).padStart(2, "0");
+const css = v => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
+const $ = id => document.getElementById(id);
+
+// ---------- decode ----------
+function dec(s, T) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }
+const G = {};
+for (const [k, g] of Object.entries(DATA.grids)) {
+  G[k] = { ...g, offsets: dec(g.offsets, Uint32Array), cell: dec(g.cell, Uint16Array), ac: dec(g.ac, Uint8Array), ev: dec(g.ev, Uint8Array),
+           p19: dec(g.pres2019, Uint32Array), p20: dec(g.pres2020, Uint32Array),
+           boffsets: dec(g.boffsets, Uint32Array), bkey: dec(g.bkey, Uint16Array), bac: dec(g.bac, Uint8Array), bev: dec(g.bev, Uint8Array),
+           p05: { 2019: dec(g.p05_2019, Int16Array), 2020: dec(g.p05_2020, Int16Array) } };
+  let a = 0, b = 0; for (let i = 0; i < G[k].p19.length; i++) { a += G[k].p19[i]; b += G[k].p20[i]; }
+  G[k].regionChange = 100 * (b / a - 1);
+}
+const BANDS = ["up_to_1000_m", "1000_to_3000_m", "above_3000_m", "missing"];
+const BAND_LABEL = ["≤ 1,000 m", "1,000–3,000 m", "> 3,000 m", "unknown altitude"];
+const HIST = dec(DATA.hist, Uint16Array);
+const S = { band: "all", cov: false, flight: "", cmp: "weekday", year: 2019, day: 15, hour: 14, grid: "100", metric: "ac", scope: "region", pinned: 786, hover: null };
+const hIdx = (y, d, h) => (y === 2019 ? 0 : 720) + (d - 1) * 24 + h;
+const isChg = () => S.metric === "chg";
+
+// [aircraft, events] for one cell and hour, or null
+function lookup(g, h, cell) {
+  let lo = g.offsets[h], hi = g.offsets[h + 1] - 1;
+  while (lo <= hi) { const m = (lo + hi) >> 1, c = g.cell[m]; if (c === cell) return [g.ac[m], g.ev[m]]; if (c < cell) lo = m + 1; else hi = m - 1; }
+  return null;
+}
+function lookupBand(g, h, cell, b) {
+  const key = cell * 4 + b;
+  let lo = g.boffsets[h], hi = g.boffsets[h + 1] - 1;
+  while (lo <= hi) { const m = (lo + hi) >> 1, k = g.bkey[m]; if (k === key) return [g.bac[m], g.bev[m]]; if (k < key) lo = m + 1; else hi = m - 1; }
+  return null;
+}
+const cellValue = (g, h, cell) => S.band === "all" ? lookup(g, h, cell) : lookupBand(g, h, cell, +S.band);
+const regionSeries = key => S.band === "all" ? DATA.region[key] : DATA.region_bands[BANDS[+S.band]][key];
+function hourArrays() {
+  const g = G[S.grid], n = g.nx * g.ny, ac = new Uint8Array(n), ev = new Uint8Array(n), h = hIdx(S.year, S.day, S.hour);
+  let sAc = 0, sEv = 0, rows = 0;
+  if (S.band === "all") {
+    for (let i = g.offsets[h]; i < g.offsets[h + 1]; i++) { ac[g.cell[i]] = g.ac[i]; ev[g.cell[i]] = g.ev[i]; sAc += g.ac[i]; sEv += g.ev[i]; rows++; }
+  } else {
+    const b = +S.band;
+    for (let i = g.boffsets[h]; i < g.boffsets[h + 1]; i++) if (g.bkey[i] % 4 === b) { const c = g.bkey[i] >> 2; ac[c] = g.bac[i]; ev[c] = g.bev[i]; sAc += g.bac[i]; sEv += g.bev[i]; rows++; }
+  }
+  return { g, ac, ev, sAc, sEv, rows, h };
+}
+const cellChange = (g, c) => g.p19[c] >= MIN_PRES ? 100 * (g.p20[c] / g.p19[c] - 1) : null;
+
+// ---------- controls ----------
+function seg(id, key, conv = v => v) {
+  const el = $(id);
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S[key] = conv(b.dataset.v); render(); });
+  return () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(conv(b.dataset.v) === S[key])));
+}
+const segs = [seg("year", "year", Number), seg("grid", "grid"), seg("metric", "metric"), seg("scope", "scope"), seg("band", "band")];
+$("cov").onchange = e => { S.cov = e.target.checked; render(); };
+for (const f of DATA.flights) $("flight").add(new Option(`Example flight ${f.id} (${f.year}, ${f.km} km)`, f.id));
+$("flight").onchange = e => { S.flight = e.target.value; render(); };
+$("grid").addEventListener("click", () => { S.pinned = null; }, true);
+const daySel = $("day"), hourEl = $("hour");
+$("cmp").onchange = e => { S.cmp = e.target.value; render(); };
+daySel.onchange = () => { S.day = +daySel.value; render(); };
+hourEl.oninput = () => { S.hour = +hourEl.value; render(); };
+function fillDays() {
+  daySel.innerHTML = "";
+  for (let d = 1; d <= 30; d++) {
+    const wd = WD[new Date(Date.UTC(S.year, 3, d)).getUTCDay()];
+    daySel.add(new Option(`${d} April (${wd})${EASTER[S.year] === d ? " · Easter" : ""}`, d));
+  }
+  daySel.value = S.day;
+}
+let timer = null;
+$("play").onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = "▶ Play"; return; }
+  e.target.textContent = "❚❚ Pause";
+  timer = setInterval(() => { S.hour = (S.hour + 1) % 24; render(); }, 700);
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || isChg()) return;
+  if (e.key === "ArrowRight") { S.hour = (S.hour + 1) % 24; render(); }
+  if (e.key === "ArrowLeft") { S.hour = (S.hour + 23) % 24; render(); }
+});
+$("ref").onclick = () => { Object.assign(S, { year: 2019, day: 15, hour: 14, grid: "100", metric: "ac", scope: "region", pinned: 786 }); render(); };
+$("tblBtn").onclick = () => { $("tbl").hidden = !$("tbl").hidden; };
+
+// ---------- colour ----------
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function ramp(stops, t) {
+  const R = stops.map(hex2rgb), x = Math.max(0, Math.min(1, t)) * (R.length - 1), i = Math.min(R.length - 2, Math.floor(x)), f = x - i;
+  return `rgb(${R[i].map((a, k) => Math.round(a + (R[i + 1][k] - a) * f))})`;
+}
+const seqColour = (v, max) => ramp(RAMP, max <= 1 ? 1 : Math.log(v) / Math.log(max));
+// centred on the regional change; -100 % and -50 % are the ends
+const chgColour = (v, centre) => v < centre ? ramp(DIV_NEG, (centre - v) / (centre + 100)) : ramp(DIV_POS, (v - centre) / (-50 - centre));
+
+// ---------- map ----------
+const map = $("map"), tip = $("tip");
+let geom = null;
+function sizeMap() {
+  const w = map.clientWidth, h = Math.round(w * (Y1 - Y0) / (X1 - X0)), r = devicePixelRatio || 1;
+  map.width = w * r; map.height = h * r; map.style.height = h + "px";
+  geom = { w, h, r };
+}
+const px = x => (x - X0) / (X1 - X0) * geom.w, py = y => (Y1 - y) / (Y1 - Y0) * geom.h;
+function drawMap(A) {
+  const ctx = map.getContext("2d"), g = A.g, max = S.metric === "ev" ? g.max_ev : g.max_ac, vals = S.metric === "ev" ? A.ev : A.ac;
+  ctx.setTransform(geom.r, 0, 0, geom.r, 0, 0);
+  ctx.clearRect(0, 0, geom.w, geom.h);
+  const cw = geom.w / g.nx, ch = geom.h / g.ny, zero = css("--zero"), nodata = css("--nodata"), surf = css("--surface-1");
+  for (let iy = 0; iy < g.ny; iy++) for (let ix = 0; ix < g.nx; ix++) {
+    const c = iy * g.nx + ix;
+    if (isChg()) { const v = cellChange(g, c); ctx.fillStyle = v === null ? (g.p19[c] ? nodata : zero) : chgColour(v, g.regionChange); }
+    else { const v = vals[c]; ctx.fillStyle = v ? seqColour(v, max) : zero; }
+    ctx.fillRect(ix * cw, geom.h - (iy + 1) * ch, cw, ch);
+  }
+  ctx.strokeStyle = surf; ctx.lineWidth = g.km === 50 ? 0.5 : 1; ctx.beginPath();
+  for (let ix = 0; ix <= g.nx; ix++) { ctx.moveTo(ix * cw, 0); ctx.lineTo(ix * cw, geom.h); }
+  for (let iy = 0; iy <= g.ny; iy++) { ctx.moveTo(0, iy * ch); ctx.lineTo(geom.w, iy * ch); }
+  ctx.stroke();
+  for (const [name, colourVar, lw] of [["borders", "--border-line", 0.6], ["coasts", "--outline", 1]]) {
+    ctx.strokeStyle = css(colourVar); ctx.lineWidth = lw; ctx.beginPath();
+    for (const line of DATA.outlines[name] || []) line.forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, px(x * 1000), py(y * 1000)));
+    ctx.stroke();
+  }
+  if (S.cov) {
+    const p05 = g.p05[S.year];
+    ctx.strokeStyle = css("--text-primary"); ctx.lineWidth = 0.8;
+    for (let c = 0; c < p05.length; c++) if (p05[c] > 3000) {
+      const x0 = (c % g.nx) * cw, y0 = geom.h - (Math.floor(c / g.nx) + 1) * ch;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, cw, ch); ctx.clip(); ctx.beginPath();
+      for (let t = -ch; t < cw; t += 5) { ctx.moveTo(x0 + t, y0 + ch); ctx.lineTo(x0 + t + ch, y0); }
+      ctx.stroke(); ctx.restore();
+    }
+  }
+  const fl = DATA.flights.find(f => f.id === S.flight);
+  if (fl) {
+    ctx.strokeStyle = fl.year === 2019 ? css("--series-2019") : css("--series-2020"); ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(px(fl.x1), py(fl.y1)); ctx.lineTo(px(fl.x2), py(fl.y2)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ctx.strokeStyle;
+    for (const [x, y] of [[fl.x1, fl.y1], [fl.x2, fl.y2]]) { ctx.beginPath(); ctx.arc(px(x), py(y), 5, 0, 2 * Math.PI); ctx.fill(); }
+  }
+  $("flightInfo").innerHTML = fl ? `<b>Example flight ${fl.id}</b> · aircraft ${fl.aircraft} · first detection ${fl.t1.slice(0, 16)} UTC → last detection ${fl.t2.slice(0, 16)} UTC · ${fl.km} km in ${fl.hours} h · ${fl.pct}th distance percentile of ${fl.year} · dashed line = straight line between the two detections, not the route flown` : "";
+  for (const [cell, c, w] of [[S.hover, css("--text-secondary"), 1.5], [S.pinned, css("--accent"), 2.5]]) {
+    if (cell == null) continue;
+    const ix = cell % g.nx, iy = Math.floor(cell / g.nx);
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.strokeRect(ix * cw, geom.h - (iy + 1) * ch, cw, ch);
+  }
+  legend(g, max);
+}
+function legend(g, max) {
+  const lg = $("legend").getContext("2d");
+  for (let i = 0; i < 260; i++) {
+    lg.fillStyle = isChg() ? chgColour(-100 + 50 * i / 259, g.regionChange) : seqColour(Math.exp(i / 259 * Math.log(max)), max);
+    lg.fillRect(i, 0, 1, 12);
+  }
+  if (isChg()) {
+    $("legTitle").textContent = "Change in monthly aircraft presences:"; $("legMin").textContent = "−100%"; $("legMax").textContent = "−50% (or smaller drop)";
+    $("legZero").innerHTML = `<span class="sw" style="background:var(--nodata)"></span> too few in 2019 · <span class="sw" style="background:var(--zero)"></span> none`;
+    $("legNote").textContent = `· white = whole region (${g.regionChange.toFixed(1)}%) · red fell more, blue fell less`;
+  } else {
+    $("legTitle").textContent = (S.metric === "ev" ? "endpoint_events" : "distinct_aircraft") + " per cell:"; $("legMin").textContent = "1"; $("legMax").textContent = fmt(max);
+    $("legZero").innerHTML = `<span class="sw" style="background:var(--zero)"></span> 0 recorded detections`;
+    $("legNote").textContent = "· log scale, same for 2019 and 2020 (per grid and measure)";
+  }
+}
+function cellAt(e) {
+  const b = map.getBoundingClientRect(), g = G[S.grid];
+  const ix = Math.floor((e.clientX - b.left) / b.width * g.nx), iy = g.ny - 1 - Math.floor((e.clientY - b.top) / b.height * g.ny);
+  return ix < 0 || iy < 0 || ix >= g.nx || iy >= g.ny ? null : iy * g.nx + ix;
+}
+map.addEventListener("mousemove", e => { const c = cellAt(e); if (c !== S.hover) { S.hover = c; render(); } positionTip(e); });
+map.addEventListener("mouseleave", () => { S.hover = null; tip.style.display = "none"; render(); });
+map.addEventListener("click", e => { const c = cellAt(e); S.pinned = c === S.pinned ? null : c; render(); });
+function tipHtml(g, c) {
+  const head = `<div class="mono">${g.km} km · cell_id ${c}</div>`;
+  if (isChg()) {
+    const v = cellChange(g, c);
+    return head + `<div>Presences 2019: <b>${fmt(g.p19[c])}</b></div><div>Presences 2020: <b>${fmt(g.p20[c])}</b></div>` +
+      (v === null ? `<div class="muted">fewer than ${MIN_PRES} in 2019, not compared</div>` : `<div>Change: <b>${v.toFixed(1)}%</b></div>`);
+  }
+  const v = cellValue(g, hIdx(S.year, S.day, S.hour), c), p05 = g.p05[S.year][c];
+  const extra = (S.band !== "all" ? `<div class="muted">altitude band: ${BAND_LABEL[+S.band]}</div>` : "") + (p05 >= 0 && p05 > -999 ? `<div class="muted">lowest 5 % of detections: ${fmt(p05)} m</div>` : "");
+  return head + extra + (v ? `<div>Distinct aircraft: <b>${v[0]}</b></div><div>Endpoint events: <b>${v[1]}</b></div>`
+    : `<div><b>0 recorded detections</b></div><div class="muted">no row for this cell and hour</div>`) + `<div class="muted">click to pin details</div>`;
+}
+function positionTip(e) {
+  if (S.hover == null) { tip.style.display = "none"; return; }
+  const wrap = map.parentElement.getBoundingClientRect();
+  tip.innerHTML = tipHtml(G[S.grid], S.hover); tip.style.display = "block";
+  let x = e.clientX - wrap.left + 14, y = e.clientY - wrap.top + 14;
+  if (x + tip.offsetWidth > wrap.width) x -= tip.offsetWidth + 28;
+  if (y + tip.offsetHeight > wrap.height) y -= tip.offsetHeight + 28;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+
+// ---------- details panel ----------
+const iso = (y, d, h) => `${y}-04-${pad(d)} ${pad(h)}:00:00+00:00`;
+function details() {
+  const el = $("details"), g = G[S.grid];
+  if (S.pinned == null) { el.innerHTML = `<h2>Cell details</h2><p class="muted">Click a cell to see its numbers, bounds and the exact source row.</p>`; return; }
+  const c = S.pinned, ix = c % g.nx, iy = Math.floor(c / g.nx), step = g.km * 1000, xmin = X0 + ix * step, ymin = Y0 + iy * step;
+  const lon = [g.lon_edges[ix], g.lon_edges[ix + 1]], lat = [g.lat_edges[iy], g.lat_edges[iy + 1]], f3 = n => n.toFixed(3);
+  let head, prov;
+  if (isChg()) {
+    const v = cellChange(g, c);
+    head = `<div class="muted">April 2019 vs April 2020, whole month</div><dl style="margin-top:8px"><dt>Presences 2019</dt><dd class="big">${fmt(g.p19[c])}</dd><dt>Presences 2020</dt><dd class="big">${fmt(g.p20[c])}</dd><dt>Change</dt><dd class="big">${v === null ? "–" : v.toFixed(1) + "%"}</dd></dl>`;
+    prov = `europe_cell_hours.parquet<br>grid_km == ${g.km} &amp;&amp; cell_id == ${c}<br>→ sum(distinct_aircraft) per year`;
+  } else {
+    const v = cellValue(g, hIdx(S.year, S.day, S.hour), c);
+    head = `<div class="muted">${iso(S.year, S.day, S.hour).slice(0, 16)} – ${pad((S.hour + 1) % 24)}:00 UTC</div>` + (v
+      ? `<dl style="margin-top:8px"><dt>Distinct aircraft</dt><dd class="big">${v[0]}</dd><dt>Endpoint events</dt><dd class="big">${v[1]}</dd></dl>`
+      : `<p class="big" style="margin:8px 0 2px">0 recorded detections</p><p class="muted" style="margin-top:0">No row for this cell and hour.</p>`);
+    prov = `${S.band === "all" ? "europe_cell_hours.parquet" : "europe_cell_hours_by_altitude.parquet"}<br>grid_km == ${g.km} &amp;&amp; cell_id == ${c}<br>&amp;&amp; utc_hour == ${iso(S.year, S.day, S.hour)}${S.band === "all" ? "" : `<br>&amp;&amp; band == "${BANDS[+S.band]}"`}<br>${v ? `→ distinct_aircraft=${v[0]}, endpoint_events=${v[1]}` : "→ no row (= 0)"}`;
+  }
+  el.innerHTML = `<h2>Cell ${c} · ${g.km} km</h2>${head}
+    <dl><dt>ix, iy</dt><dd>${ix}, ${iy}</dd><dt>x (m)</dt><dd>[${fmt(xmin)}, ${fmt(xmin + step)})</dd><dt>y (m)</dt><dd>[${fmt(ymin)}, ${fmt(ymin + step)})</dd>
+      <dt>lon (°)</dt><dd>${f3(lon[0])} … ${f3(lon[1])}</dd><dt>lat (°)</dt><dd>${f3(lat[0])} … ${f3(lat[1])}</dd></dl>
+    <div class="prov mono"><b>Source</b><br>${prov}<br><br><b>Geometry</b><br>europe_cells.csv · grid_km=${g.km}, cell_id=${c} · EPSG:6933</div>`;
+}
+
+// ---------- KPIs ----------
+// 1 April 2019 is a Monday, 1 April 2020 a Wednesday
+function otherDay() {
+  if (S.cmp === "date") return S.day;
+  return S.year === 2020 ? (S.day + 2 <= 30 ? S.day + 2 : S.day - 5) : (S.day - 2 >= 1 ? S.day - 2 : S.day + 5);
+}
+function kpis(A) {
+  const R = DATA.region, h = A.h, other = S.year === 2019 ? 2020 : 2019, od = otherDay(), ho = hIdx(other, od, S.hour);
+  if (isChg()) {
+    const sum = k => { const s = { 2019: 0, 2020: 0 }; for (let i = 0; i < 1440; i++) s[i < 720 ? 2019 : 2020] += R[k][i]; return s; };
+    const e = sum("ev"), a = sum("ac");
+    $("kAcL").textContent = "Mean distinct aircraft per hour, 2019 → 2020"; $("kAc").textContent = `${fmt(a[2019] / 720)} → ${fmt(a[2020] / 720)}`;
+    $("kAcN").textContent = `${(100 * (a[2020] / a[2019] - 1)).toFixed(1)}% · europe_hours.csv`;
+    $("kEvL").textContent = "Endpoint events per day, 2019 → 2020"; $("kEv").textContent = `${fmt(e[2019] / 30)} → ${fmt(e[2020] / 30)}`;
+    $("kEvN").textContent = `${(100 * (e[2020] / e[2019] - 1)).toFixed(1)}% · EUROCONTROL reports −88.2% flights`;
+  } else {
+    const src = S.band === "all" ? "europe_hours.csv" : "europe_hours_by_altitude.csv", bl = S.band === "all" ? "" : ` (${BAND_LABEL[+S.band]})`;
+    $("kAcL").textContent = `Distinct aircraft in the region${bl}, selected hour`; $("kAc").textContent = fmt(regionSeries("ac")[h]); $("kAcN").innerHTML = `from <code>${src}</code>`;
+    $("kEvL").textContent = `Endpoint events in the region${bl}, selected hour`; $("kEv").textContent = fmt(regionSeries("ev")[h]); $("kEvN").innerHTML = `from <code>${src}</code>`;
+  }
+  const key = S.metric === "ev" ? "ev" : "ac", a = regionSeries(key)[h], b = regionSeries(key)[ho];
+  const base = S.year === 2019 ? a : b, cur = S.year === 2019 ? b : a, ch = base ? (cur / base - 1) * 100 : 0;
+  $("kCmp").textContent = fmt(b);
+  $("kCmpNote").textContent = `${od} Apr ${other} (${WD[new Date(Date.UTC(other, 3, od)).getUTCDay()]}) · ${key === "ac" ? "distinct aircraft" : "endpoint events"} · 2019→2020: ${ch > 0 ? "+" : ""}${ch.toFixed(1)}%`;
+  const RA = regionSeries("ac"), RE = regionSeries("ev"), okEv = A.sEv === RE[h];
+  $("kChk").innerHTML = `<span class="${okEv ? "ok" : "bad"}">${okEv ? "✓" : "✗"} Σ events = ${fmt(A.sEv)}</span>`;
+  $("kChkNote").textContent = `${fmt(A.rows)} cells with detections · Σ aircraft over cells = ${fmt(A.sAc)} ≥ ${fmt(RA[h])} in the region; the ${fmt(A.sAc - RA[h])} extra are aircraft counted in more than one cell`;
+}
+
+// ---------- line chart ----------
+const svg = $("line"), ltip = $("ltip");
+function profile(year) {
+  const out = new Array(24).fill(0), key = S.metric === "ev" ? "ev" : "ac";
+  if (S.scope === "cell" && S.pinned != null) {
+    const g = G[S.grid];
+    for (let d = 1; d <= 30; d++) for (let h = 0; h < 24; h++) { const v = cellValue(g, hIdx(year, d, h), S.pinned); if (v) out[h] += v[key === "ac" ? 0 : 1]; }
+  } else {
+    const R = regionSeries(key);
+    for (let d = 1; d <= 30; d++) for (let h = 0; h < 24; h++) out[h] += R[hIdx(year, d, h)];
+  }
+  return out.map(v => v / 30);
+}
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function drawLine() {
+  if (S.scope === "cell" && S.pinned == null) S.scope = "region";
+  const p = { 2019: profile(2019), 2020: profile(2020) }, W = svg.clientWidth, H = 300, m = { l: 52, r: 16, t: 12, b: 34 };
+  const ymax = niceMax(Math.max(...p[2019], ...p[2020])), x = h => m.l + h / 23 * (W - m.l - m.r), y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const r1 = v => (Math.round(v * 10) / 10).toLocaleString("en-US");
+  $("lineTitle").textContent = `Mean ${S.metric === "ev" ? "endpoint events" : "distinct aircraft"}${S.band === "all" ? "" : " (" + BAND_LABEL[+S.band] + ")"} per UTC hour` + (S.scope === "cell" ? ` · cell ${S.pinned} (${S.grid} km)` : " · whole region");
+  $("lineNote").textContent = S.scope === "cell" ? `sum of the hour over 30 days / 30 (days without a row = 0) · ${S.band === "all" ? "europe_cell_hours.parquet" : "europe_cell_hours_by_altitude.parquet"}` : `sum of the hour over 30 days / 30 · ${S.band === "all" ? "europe_hours.csv" : "europe_hours_by_altitude.csv"} · click the chart to pick an hour`;
+  let s = "";
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${r1(v)}</text>`; }
+  for (let h = 0; h < 24; h += 3) s += `<text x="${x(h)}" y="${H - m.b + 16}" text-anchor="middle">${pad(h)}</text>`;
+  s += `<text x="${(W + m.l - m.r) / 2}" y="${H - 2}" text-anchor="middle">UTC hour (CEST = UTC+2)</text>`;
+  if (!isChg()) s += `<line x1="${x(S.hour)}" x2="${x(S.hour)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>`;
+  for (const yr of [2019, 2020]) {
+    const col = `var(--series-${yr})`;
+    s += `<path d="${p[yr].map((v, h) => (h ? "L" : "M") + x(h) + "," + y(v)).join("")}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    if (!isChg()) s += `<circle cx="${x(S.hour)}" cy="${y(p[yr][S.hour])}" r="${yr === S.year ? 5 : 4}" fill="${col}" stroke="var(--surface-1)" stroke-width="2"/>`;
+  }
+  s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  svg.setAttribute("aria-label", $("lineTitle").textContent);
+  const hit = svg.querySelector("#hit"), hourOf = e => { const b = svg.getBoundingClientRect(); return Math.max(0, Math.min(23, Math.round((e.clientX - b.left - m.l) / (W - m.l - m.r) * 23))); };
+  hit.onmousemove = e => {
+    const h = hourOf(e), b = svg.getBoundingClientRect(), d = p[2020][h] / p[2019][h] - 1;
+    ltip.innerHTML = `<div class="mono">${pad(h)}:00 UTC</div><div><span class="lg"><i style="background:var(--series-2019)"></i>2019: <b>${r1(p[2019][h])}</b></span></div><div><span class="lg"><i style="background:var(--series-2020)"></i>2020: <b>${r1(p[2020][h])}</b></span></div>${isFinite(d) ? `<div class="muted">change ${(d * 100).toFixed(1)}%</div>` : ""}`;
+    ltip.style.display = "block";
+    let lx = e.clientX - b.left + 14; if (lx + ltip.offsetWidth > b.width) lx -= ltip.offsetWidth + 28;
+    ltip.style.left = lx + "px"; ltip.style.top = "20px";
+  };
+  hit.onmouseleave = () => ltip.style.display = "none";
+  hit.onclick = e => { if (isChg()) return; S.hour = hourOf(e); render(); };
+  $("tbl").innerHTML = `<table class="t"><tr><th>UTC hour</th><th>2019</th><th>2020</th><th>change</th></tr>` +
+    p[2019].map((v, h) => `<tr><td>${pad(h)}:00</td><td>${v.toFixed(1)}</td><td>${p[2020][h].toFixed(1)}</td><td>${v ? ((p[2020][h] / v - 1) * 100).toFixed(1) + "%" : "–"}</td></tr>`).join("") + "</table>";
+}
+
+// ---------- render ----------
+function render() {
+  segs.forEach(f => f());
+  if (+daySel.dataset.year !== S.year) { fillDays(); daySel.dataset.year = S.year; }
+  daySel.value = S.day; hourEl.value = S.hour;
+  for (const id of ["cYear", "cDay", "cHour", "cBand", "kCmpCard", "kChkCard"]) $(id).classList.toggle("off", isChg());
+  $("hourlbl").textContent = `${pad(S.hour)}:00–${pad((S.hour + 1) % 24)}:00 UTC (${pad((S.hour + 2) % 24)}:00 CEST)`;
+  $("scope").querySelector('[data-v="cell"]').disabled = S.pinned == null;
+  const A = hourArrays();
+  drawMap(A); details(); kpis(A); drawLine(); drawHist();
+}
+
+// ---------- altitude histogram ----------
+function drawHist() {
+  const svgH = $("hist"), W = svgH.clientWidth, H = 190, m = { l: 40, r: 8, t: 8, b: 30 }, nb = 26;
+  let series, title, note;
+  if (isChg()) {
+    series = [2019, 2020].map(y => { const s = new Array(nb).fill(0); for (let i = y === 2019 ? 0 : 720, e = i + 720; i < e; i++) for (let b = 0; b < nb; b++) s[b] += HIST[i * nb + b]; const t = s.reduce((a, b) => a + b, 0); return { y, v: s.map(x => 100 * x / t) }; });
+    title = "Altitude of endpoints, whole month (% per 500 m)"; note = "Blue = April 2019, orange = April 2020 · share of each year's endpoints with a known altitude · europe_altitude_histogram.csv";
+  } else {
+    const h = hIdx(S.year, S.day, S.hour), v = Array.from(HIST.slice(h * nb, h * nb + nb));
+    series = [{ y: S.year, v }];
+    title = `Altitude of endpoints, ${S.day} Apr ${S.year} ${pad(S.hour)}:00 UTC`; note = `Whole region, ${fmt(v.reduce((a, b) => a + b, 0))} endpoints with a known altitude · europe_altitude_histogram.csv`;
+  }
+  const vmax = niceMax(Math.max(...series.flatMap(s => s.v), 1)), bw = (W - m.l - m.r) / nb, y = v => H - m.b - v / vmax * (H - m.t - m.b);
+  let s = "";
+  for (let i = 0; i <= 2; i++) { const v = vmax * i / 2; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 4}" y="${y(v) + 4}" text-anchor="end">${(Math.round(v * 10) / 10).toLocaleString("en-US")}</text>`; }
+  series.forEach((ser, k) => ser.v.forEach((v, b) => {
+    const w = (bw - 2) / series.length;
+    s += `<rect x="${m.l + b * bw + 1 + k * w}" y="${y(v)}" width="${Math.max(w, 1)}" height="${H - m.b - y(v)}" fill="var(--series-${ser.y})"><title>${b * 0.5}–${b * 0.5 + 0.5} km: ${isChg() ? v.toFixed(1) + "%" : v}</title></rect>`;
+  }));
+  for (let km = 0; km <= 12; km += 3) s += `<text x="${m.l + km * 2 * bw}" y="${H - m.b + 14}" text-anchor="middle">${km}</text>`;
+  s += `<text x="${(W + m.l) / 2}" y="${H - 2}" text-anchor="middle">altitude (km)</text>`;
+  svgH.setAttribute("viewBox", `0 0 ${W} ${H}`); svgH.innerHTML = s;
+  $("histTitle").textContent = title; $("histNote").textContent = note;
+}
+sizeMap(); render();
+addEventListener("resize", () => { sizeMap(); render(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Python >= 3.11 (tested with 3.12)
+pandas>=2.2,<3
+numpy>=2,<2.4
+matplotlib>=3.9,<3.11
+pyproj>=3.6,<3.8
+pyarrow>=16
+ipython>=8
+ipykernel>=6
+jupyterlab>=4
+scikit-learn>=1.4,<2
+scipy>=1.13,<2
+# Optional: basemap>=2.0,<2.1 (only needed to regenerate analysis_outputs/map_context.json)

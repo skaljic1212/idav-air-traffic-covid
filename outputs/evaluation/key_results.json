@@ -1,0 +1,132 @@
+{
+  "change": {
+    "Daily endpoint events": {
+      "mean_2019": 42775.33,
+      "mean_2020": 5632.53,
+      "change_pct": -86.83,
+      "ci_low": -87.81,
+      "ci_high": -85.89
+    },
+    "Mean hourly distinct aircraft": {
+      "mean_2019": 1651.49,
+      "mean_2020": 200.77,
+      "change_pct": -87.84,
+      "ci_low": -88.73,
+      "ci_high": -87.0
+    },
+    "Daily distinct aircraft": {
+      "mean_2019": 6901.83,
+      "mean_2020": 1651.4,
+      "change_pct": -76.07,
+      "ci_low": -77.4,
+      "ci_high": -74.77
+    }
+  },
+  "paired": {
+    "pairs": 30,
+    "pairs_down": 30,
+    "geometric_mean_change_pct": -87.12672734138314,
+    "ci_low": -88.01475744383515,
+    "ci_high": -86.23898419455531,
+    "sign_test_p": 1.862645149230957e-09
+  },
+  "official": {
+    "EUROCONTROL network (NOR 2020)": -88.2,
+    "EUROCONTROL, intra-ECAC flows": -89.0,
+    "Eurostat, EU commercial flights": -91.0
+  },
+  "lowest_day_2020": "2020-04-12",
+  "shape": {
+    "peak_hour_utc": {
+      "2019": 8,
+      "2020": 11
+    },
+    "night_share_pct": {
+      "2019": 10.47,
+      "2020": 11.44
+    },
+    "night_share_diff_pp": 0.97,
+    "night_share_diff_ci": [
+      0.28,
+      1.6
+    ],
+    "profile_correlation": 0.907
+  },
+  "cells": {
+    "reliable": 358,
+    "regional_change_pct": -87.41,
+    "median_cell_change_pct": -92.96,
+    "p10": -99.53,
+    "p90": -58.97
+  },
+  "countries_least_drop": {
+    "Norway": -56.2,
+    "Czechia": -68.7,
+    "Poland": -77.3
+  },
+  "countries_most_drop": {
+    "Portugal": -94.4,
+    "Latvia": -93.8,
+    "Ukraine": -93.5
+  },
+  "airports_least_drop": {
+    "EDDF": -83.2,
+    "EIDW": -86.5,
+    "EGLL": -87.1
+  },
+  "airports_most_drop": {
+    "LTFJ": -99.9,
+    "LFPO": -99.8,
+    "EGKK": -98.8
+  },
+  "robustness": {
+    "All endpoints": -86.8,
+    "Well-covered cells (113)": -85.7,
+    "Low-altitude endpoints (\u2264 1,000 m)": -84.5,
+    "50 busiest airports": -91.3,
+    "Excluding flagged cells (66)": -88.4
+  },
+  "clusters": {
+    "k": 2,
+    "silhouette": {
+      "2": 0.281,
+      "3": 0.267,
+      "4": 0.137,
+      "5": 0.144,
+      "6": 0.129
+    },
+    "groups": [
+      {
+        "cluster": 0,
+        "endpoints_2019": 123435,
+        "endpoints_2020": 20066,
+        "cells": 19,
+        "peak_hour_utc": 3,
+        "night_share_pct": 21.7,
+        "change_pct": -83.7
+      },
+      {
+        "cluster": 1,
+        "endpoints_2019": 931457,
+        "endpoints_2020": 95273,
+        "cells": 97,
+        "peak_hour_utc": 8,
+        "night_share_pct": 8.9,
+        "change_pct": -89.8
+      }
+    ]
+  },
+  "unusual_days": [
+    "2020-04-14",
+    "2020-04-07",
+    "2019-04-07",
+    "2019-04-04",
+    "2020-04-13",
+    "2019-04-03",
+    "2020-04-10",
+    "2019-04-08",
+    "2019-04-12",
+    "2019-04-17",
+    "2020-04-23"
+  ]
+}

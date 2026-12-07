@@ -1,0 +1,15 @@
+test,question,statistic,p_value,effect_size,effect,n
+Kruskal–Wallis,2019: endpoint events differ between the 24 UTC hours,653.0917304286611,3.295865255750412e-123,0.9083334220148277,ε²,720
+Kruskal–Wallis,2020: endpoint events differ between the 24 UTC hours,610.1938554798301,3.344387861409963e-114,0.8486701745199305,ε²,720
+Mann–Whitney U,2019: daytime vs night hours (endpoint events),88790.5,4.1817575929897395e-62,-0.8269650205761316,rank-biserial r,720
+Mann–Whitney U,2020: daytime vs night hours (endpoint events),84830.0,8.299114358189381e-51,-0.7454732510288067,rank-biserial r,720
+Mann–Whitney U,"Night share of daily endpoints, 2020 vs 2019",606.0,0.021506179932511898,-0.3466666666666667,rank-biserial r,60
+Mann–Whitney U,Per-cell change: night-active group (median -93.4 %) vs daytime group (median -91.8 %),779.0,0.28945829259059663,0.15463917525773196,rank-biserial r,116
+Spearman ρ,"2019, 50 → 100 km: rank of aircraft presences, aggregated fine vs native coarse",0.9999651669231655,,0.9999651669231655,ρ,1010
+Spearman ρ,"2020, 50 → 100 km: rank of aircraft presences, aggregated fine vs native coarse",0.9998604414496471,,0.9998604414496471,ρ,861
+Spearman ρ,"2019, 100 → 200 km: rank of aircraft presences, aggregated fine vs native coarse",0.9999560255203416,,0.9999560255203416,ρ,267
+Spearman ρ,"2020, 100 → 200 km: rank of aircraft presences, aggregated fine vs native coarse",0.99991762207432,,0.99991762207432,ρ,259
+Spearman ρ,"2019, 50 → 200 km: rank of aircraft presences, aggregated fine vs native coarse",0.9998839957294763,,0.9998839957294763,ρ,267
+Spearman ρ,"2020, 50 → 200 km: rank of aircraft presences, aggregated fine vs native coarse",0.9998216001024517,,0.9998216001024517,ρ,259
+Spearman ρ,2019: endpoints vs aircraft presences per occupied 100 km cell,0.9997409256926482,,0.9997409256926482,ρ,1010
+Spearman ρ,2020: endpoints vs aircraft presences per occupied 100 km cell,0.9990064715268898,,0.9990064715268898,ρ,861
