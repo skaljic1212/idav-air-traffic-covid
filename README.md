@@ -11,7 +11,14 @@ IDAV project · OpenSky COVID-19 flight lists, April 2019 and April 2020.
 
 ## Getting the data
 
-The data (2.5 GB) is not in Git. Download it from the team Google Drive (link in `data/README.md`) or the raw files from [Zenodo 4601479](https://zenodo.org/records/4601479), and place it in `data/raw/` and `data/processed/`. Everything except rerunning notebooks 02–05 works without it.
+The data (2.5 GB) is not in Git. Download it from the team Google Drive and place the files in the matching folders:
+
+| Folder | Contents | Link |
+|---|---|---|
+| `data/raw/` | 8 files, 1.2 GB (OpenSky flight lists, metadata) | [Google Drive – raw](https://drive.google.com/drive/folders/1n-WiUFcbWY5O__xUL7_wa4SsldAlPBix?usp=sharing) |
+| `data/processed/` | 3 files, 1.3 GB (cleaned data) | [Google Drive – processed](https://drive.google.com/drive/folders/1I5cKyI3OklRVfSEIclbCBTXpBI0EAVE4?usp=sharing) |
+
+The raw files are also available from [Zenodo 4601479](https://zenodo.org/records/4601479). File names and sizes are listed in `data/README.md`. Everything except rerunning notebooks 02–05 works without the data (all results are already in `outputs/`).
 
 ## Folder layout
 
