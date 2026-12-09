@@ -1,0 +1,34 @@
+year,haul,class,connections
+2019,under_1500_km,business jet,12845
+2019,under_1500_km,helicopter,6077
+2019,under_1500_km,missing type code,85998
+2019,under_1500_km,narrow-body / regional jet,312783
+2019,under_1500_km,other known type,7342
+2019,under_1500_km,piston aircraft,8737
+2019,under_1500_km,turboprop,17837
+2019,under_1500_km,wide-body jet,12120
+2019,1500_to_4000_km,business jet,1296
+2019,1500_to_4000_km,helicopter,5
+2019,1500_to_4000_km,missing type code,16944
+2019,1500_to_4000_km,narrow-body / regional jet,77894
+2019,1500_to_4000_km,other known type,159
+2019,1500_to_4000_km,piston aircraft,1
+2019,1500_to_4000_km,turboprop,126
+2019,1500_to_4000_km,wide-body jet,4573
+2020,under_1500_km,business jet,4070
+2020,under_1500_km,helicopter,8410
+2020,under_1500_km,missing type code,23294
+2020,under_1500_km,narrow-body / regional jet,15407
+2020,under_1500_km,other known type,2806
+2020,under_1500_km,piston aircraft,3152
+2020,under_1500_km,turboprop,4847
+2020,under_1500_km,wide-body jet,4596
+2020,1500_to_4000_km,business jet,445
+2020,1500_to_4000_km,helicopter,2
+2020,1500_to_4000_km,missing type code,1067
+2020,1500_to_4000_km,narrow-body / regional jet,1619
+2020,1500_to_4000_km,other known type,61
+2020,1500_to_4000_km,piston aircraft,1
+2020,1500_to_4000_km,turboprop,104
+2020,1500_to_4000_km,wide-body jet,1125
+2020,4000_km_or_more,missing type code,1
