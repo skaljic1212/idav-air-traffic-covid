@@ -1,4 +1,4 @@
-# Dashboard
+# CoSky dashboard
 
 Open `index.html` in a browser. All data is embedded, so it needs no server and no internet connection.
 
@@ -18,12 +18,17 @@ The build stops if any of these checks fails:
 
 ## Controls
 
-- **Map shows:** distinct aircraft or endpoint events for one hour (log colour scale, same for both years), or **Change 2019→2020** for the whole month per cell (centred on the regional change: red fell more than Europe overall, blue fell less).
-- Year, day (with weekday and Easter), UTC hour (slider, ←/→ keys or ▶ Play) and grid 50/100/200 km. The default grid is 100 km.
-- Hovering shows both numbers for a cell. Clicking pins the cell and shows its bounds in metres and lon/lat, plus the exact query on `europe_cell_hours.parquet` the number comes from. A cell without a row shows "0 recorded detections".
-- Cards: regional totals from `europe_hours.csv`, the same hour in the other year (same weekday or same date), and the check that the events summed over cells equal the regional total.
-- Line chart: mean per UTC hour (sum of the hour over 30 days / 30) for 2019 and 2020, for the whole region or the pinned cell. Click the chart to pick an hour; "Table" shows the same numbers.
-- "Reference check" jumps to cell 786 → 42 / 45.
+Main row:
+- **Map shows:** *Planes per hour* (aircraft per square for one hour, log colour scale, same for both years) or *Change 2019→2020* for the whole month per square (centred on the Europe average: red fell more, blue fell less).
+- **Year**, **Day** (with weekday and Easter), **Hour** (slider, ←/→ keys or ▶ Play) and **Square size** 50/100/200 km. The default is 50 km.
+
+**More options** (collapsed): count aircraft or first & last detections (`endpoint_events`), altitude band, compare with the other year on the same weekday or the same date, example flight, poor low-level coverage hatching, and the reference check (cell 786 → 42 / 45).
+
+- Hovering shows a square's numbers. Clicking pins it: the details card shows its numbers and lat/lon (bounds in metres and the exact parquet query under "Source and exact bounds"), and the average-day chart switches to that square. Click again to unpin.
+- Cards: totals for Europe from `europe_hours.csv` and the same hour in the other year. Under the map, a check confirms that the detections summed over all squares equal the Europe total.
+- COVID-19 effect card (below the map): the seasonal baseline from notebook 06 (`outputs/seasonal_baseline/`). April 2020 was 87.6 % below the expected traffic (95 % CI 86.6–88.5 %), the drop began on 11 March 2020, and the chart shows actual vs expected daily first & last detections for March–April 2020 with the 95 % range. If those files are missing, the card is hidden.
+- Average-day chart: mean per UTC hour (sum of the hour over 30 days / 30) for 2019 and 2020. Click it to pick an hour; "Table" shows the numbers.
+- Styling uses Tabler (loaded from a CDN); without internet the page still works, only plainer.
 
 The map is drawn in EPSG:6933, an equal-area projection, so the north looks flattened.
 

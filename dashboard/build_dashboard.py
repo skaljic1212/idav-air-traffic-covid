@@ -134,7 +134,24 @@ def main():
             airports.append(dict(icao=row.icao, x=round(x), y=round(y), e2019=int(row.endpoints_2019),
                                  e2020=int(row.endpoints_2020)))
 
+    # seasonal baseline (notebook 06): expected vs observed daily endpoint events, March-April 2020
+    baseline = None
+    sb = ROOT / "outputs" / "seasonal_baseline"
+    if (sb / "key_results.json").exists():
+        eo = pd.read_csv(sb / "expected_vs_observed_endpoint_events.csv")
+        key = json.loads((sb / "key_results.json").read_text())
+        eff = key["covid_effect"]["Daily endpoint events"]
+        baseline = dict(date=eo.date.tolist(), obs=eo.observed.astype(int).tolist(),
+                        exp=eo.expected.round().astype(int).tolist(), lo=eo.lower_95.round().astype(int).tolist(),
+                        hi=eo.upper_95.round().astype(int).tolist(), effect=eff["covid_effect_pct"],
+                        ci=[eff["ci_low"], eff["ci_high"]], naive=eff["naive_change_pct"], onset=eff["onset_date"],
+                        march=eff["march_effect_pct"], expected_vs_2019=eff["expected_vs_2019_pct"],
+                        r2=key["fit"]["endpoint_events"]["r2"],
+                        mape=key["backtest_feb2020"]["Daily endpoint events"]["mape_pct"],
+                        coverage=key["backtest_feb2020"]["Daily endpoint events"]["interval_coverage_pct"])
+
     data = dict(
+        baseline=baseline,
         bounds=[X0, X1, Y0, Y1],
         region=dict(ac=region.distinct_aircraft.astype(int).tolist(), ev=region.endpoint_events.astype(int).tolist()),
         grids=grids, outlines=outlines, airports=airports,

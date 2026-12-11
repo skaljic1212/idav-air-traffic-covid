@@ -1,146 +1,164 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IDAV · Air traffic over Europe, April 2019 vs April 2020</title>
+<title>CoSky · air traffic over Europe, April 2019 vs April 2020</title>
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
 <style>
 .viz-root {
-  color-scheme: light;
-  --surface-0: #f6f7f8; --surface-1: #ffffff; --border: #dcdfe3;
-  --text-primary: #191919; --text-secondary: #5f6368; --grid: #e6e8eb;
-  --zero: #ebedef; --nodata: #d9dce0; --outline: #4a5562; --border-line: #8a95a3;
-  --series-2019: #257de0; --series-2020: #f47230; --accent: #191919;
-  --ok: #0a7d1f; --bad: #c62f30;
+  color-scheme: dark;
+  --surface-0: #151f2c; --surface-1: #182433; --border: #2c3a4d;
+  --text-primary: #e3e8ef; --text-secondary: #95a3b5; --grid: #26344a;
+  --zero: #1f2b3b; --nodata: #2a3647; --outline: #c3ccd8; --border-line: #6b7a8f;
+  --series-2019: #4c9cf5; --series-2020: #f2803f; --accent: #e3e8ef;
+  --ok: #3cc455; --bad: #eb6263; --band: rgba(149,163,181,.22);
+  background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 24px 28px 40px;
+  font-size: 14px;
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
-    color-scheme: dark;
-    --surface-0: #111213; --surface-1: #191919; --border: #33363a;
-    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2c2f;
-    --zero: #26282b; --nodata: #34373b; --outline: #b9c2cc; --border-line: #6b7480;
-    --series-2019: #338ced; --series-2020: #e76624; --accent: #efefef;
-    --ok: #3cc455; --bad: #eb6263;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 20px 24px 40px; }
-h1 { font-size: 20px; margin: 0 0 2px; font-weight: 650; }
-.sub { color: var(--text-secondary); margin: 0 0 16px; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+.brand h1 { font-size: 26px; margin: 0; font-weight: 750; letter-spacing: -.01em; }
+.logo { width: 46px; height: 46px; display: block; }
+.sub { color: var(--text-secondary); margin: 0 0 4px; }
+.howto { margin: 0 0 16px; color: var(--text-primary); }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; margin-bottom: 14px; }
-.ctl label.h { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
-.ctl.off { opacity: .4; pointer-events: none; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: transparent; color: var(--text-primary); padding: 6px 12px; cursor: pointer; font: inherit; }
-.seg button + button { border-left: 1px solid var(--border); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface-1); }
-.seg button:disabled { opacity: .4; cursor: default; }
-select, input[type=range] { font: inherit; }
-select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
-input[type=range] { width: 220px; vertical-align: middle; }
-.hourlbl { display: inline-block; min-width: 190px; margin-left: 8px; }
-.btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 5px 10px; cursor: pointer; font: inherit; }
-.chk { font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.kpi .lbl { font-size: 12px; color: var(--text-secondary); }
-.kpi .val { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.kpi .note { font-size: 12px; color: var(--text-secondary); }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-end; }
+.ctl label.h { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .03em; }
+.off { opacity: .35; pointer-events: none; }
+.btn-group .btn[aria-pressed="true"] { background: var(--tblr-primary); border-color: var(--tblr-primary); color: #fff; }
+.hourwrap { display: flex; align-items: center; gap: 10px; }
+.hourwrap .form-range { width: 200px; }
+.hourlbl { min-width: 170px; }
+details.more { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+details.more > summary { cursor: pointer; color: var(--tblr-primary); font-weight: 600; list-style: none; }
+details.more > summary::before { content: "▸ "; }
+details.more[open] > summary::before { content: "▾ "; }
+details.more .controls { margin-top: 12px; }
+.kpi .lbl { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .03em; }
+.kpi .val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin: 4px 0; }
+.kpi .note { font-size: 12.5px; color: var(--text-secondary); }
 .ok { color: var(--ok); } .bad { color: var(--bad); }
-.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; margin-bottom: 14px; }
 .mapwrap { position: relative; }
 canvas#map { width: 100%; display: block; cursor: crosshair; border-radius: 6px; }
-.legend { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
-.legend canvas { height: 12px; width: 260px; border-radius: 3px; }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; }
+.legend canvas { height: 12px; width: 220px; border-radius: 3px; }
 .sw { display: inline-block; width: 14px; height: 12px; border-radius: 3px; vertical-align: -2px; border: 1px solid var(--border); }
 .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 5; }
 .tip b { font-variant-numeric: tabular-nums; }
-.details h2, .chartcard h2 { font-size: 15px; margin: 0 0 8px; }
-.details dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0 0 10px; }
-.details dt { color: var(--text-secondary); }
+.card-title { font-size: 15px; font-weight: 650; margin: 0 0 8px; }
+.details dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; }
+.details dt { color: var(--text-secondary); font-weight: 400; }
 .details dd { margin: 0; font-variant-numeric: tabular-nums; }
-.big { font-size: 22px; font-weight: 650; }
-.prov { background: var(--surface-0); border-radius: 6px; padding: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.big { font-size: 22px; font-weight: 700; }
+.prov { background: var(--surface-0); border-radius: 6px; padding: 8px; font-size: 12px; overflow-wrap: anywhere; margin-top: 6px; }
+.details details > summary { cursor: pointer; color: var(--tblr-primary); font-size: 12.5px; }
 .muted { color: var(--text-secondary); font-size: 12.5px; }
-.chartcard .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-svg#line { width: 100%; height: 300px; display: block; }
+svg#line { width: 100%; height: 210px; display: block; }
 svg text { fill: var(--text-secondary); font-size: 11px; }
-.lg { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 12.5px; }
-.lg i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
-table.t { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
-table.t td, table.t th { padding: 3px 10px; border-bottom: 1px solid var(--grid); text-align: right; }
-.notes { margin-top: 14px; font-size: 12.5px; color: var(--text-secondary); }
-.notes li { margin-bottom: 3px; }
-@media (max-width: 1000px) { .main { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.lg { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-size: 12.5px; }
+.lg i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+table.t { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; width: 100%; }
+table.t td, table.t th { padding: 2px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
+.notes { font-size: 12.5px; color: var(--text-secondary); padding-left: 18px; margin: 10px 0 0; }
+.notes li { margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <div class="viz-root">
-  <h1>Air traffic over Europe — April 2019 vs April 2020</h1>
-  <p class="sub">OpenSky flight lists · first and last detection of each flight · EPSG:6933 rectangle (≈ 14.5° W – 35.0° E, 35.2° – 64.1° N) · all times UTC</p>
+  <header class="brand">
+    <img class="logo" src="data:image/png;base64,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" alt="" width="46" height="46">
+    <h1>CoSky</h1>
+  </header>
+  <div class="card mb-3"><div class="card-body">
+    <div class="controls" role="group" aria-label="Main controls">
+      <div class="ctl"><label class="h">Map shows</label>
+        <div class="btn-group" id="view"><button class="btn" data-v="hour">Planes per hour</button><button class="btn" data-v="chg">Change 2019→2020</button></div></div>
+      <div class="ctl" id="cYear"><label class="h">Year</label>
+        <div class="btn-group" id="year"><button class="btn" data-v="2019">2019</button><button class="btn" data-v="2020">2020</button></div></div>
+      <div class="ctl" id="cDay"><label class="h" for="day">Day</label><select id="day" class="form-select"></select></div>
+      <div class="ctl" id="cHour"><label class="h" for="hour">Hour</label>
+        <div class="hourwrap"><input type="range" class="form-range" id="hour" min="0" max="23" step="1"><span class="hourlbl mono" id="hourlbl"></span>
+        <button class="btn btn-primary" id="play" title="Step through the hours of the day">▶ Play</button></div></div>
+      <div class="ctl"><label class="h">Square size</label>
+        <div class="btn-group" id="grid"><button class="btn" data-v="50">50 km</button><button class="btn" data-v="100">100 km</button><button class="btn" data-v="200">200 km</button></div></div>
+    </div>
+    <details class="more"><summary>More options</summary>
+      <div class="controls" role="group" aria-label="More options">
+        <div class="ctl" id="cCount"><label class="h">Count</label>
+          <div class="btn-group" id="count"><button class="btn" data-v="ac" title="distinct_aircraft">Aircraft</button><button class="btn" data-v="ev" title="endpoint_events">First &amp; last detections</button></div></div>
+        <div class="ctl" id="cBand"><label class="h">Altitude</label>
+          <div class="btn-group" id="band"><button class="btn" data-v="all">All</button><button class="btn" data-v="0">≤ 1 km</button><button class="btn" data-v="1">1–3 km</button><button class="btn" data-v="2">&gt; 3 km</button><button class="btn" data-v="3">Unknown</button></div></div>
+        <div class="ctl" id="cCmp"><label class="h" for="cmp">Compare with other year on</label>
+          <select id="cmp" class="form-select"><option value="weekday">same weekday</option><option value="date">same date</option></select></div>
+        <div class="ctl"><label class="h" for="flight">Example flight</label>
+          <select id="flight" class="form-select"><option value="">none</option></select></div>
+        <div class="ctl"><label class="form-check mb-2" title="Cells where even the lowest 5 % of detections are above 3,000 m"><input class="form-check-input" type="checkbox" id="cov"><span class="form-check-label">Hatch areas with poor low-level coverage</span></label></div>
+        <div class="ctl"><button class="btn" id="ref" title="15 Apr 2019, 14:00 UTC, 100 km, cell 786 → expected 42 / 45">Reference check (cell 786)</button></div>
+      </div>
+    </details>
+  </div></div>
 
-  <div class="card controls" role="group" aria-label="Controls">
-    <div class="ctl"><label class="h">Map shows</label>
-      <div class="seg" id="metric"><button data-v="ac" title="distinct_aircraft">Distinct aircraft</button><button data-v="ev" title="endpoint_events">Endpoint events</button><button data-v="chg" title="monthly aircraft presences, 2020 vs 2019">Change 2019→2020</button></div></div>
-    <div class="ctl" id="cYear"><label class="h">Year</label>
-      <div class="seg" id="year"><button data-v="2019">2019</button><button data-v="2020">2020</button></div></div>
-    <div class="ctl" id="cDay"><label class="h" for="day">Day (April)</label><select id="day"></select></div>
-    <div class="ctl" id="cHour"><label class="h" for="hour">UTC hour</label>
-      <input type="range" id="hour" min="0" max="23" step="1"><span class="hourlbl mono" id="hourlbl"></span>
-      <button class="btn" id="play" title="Step through the hours of the day">▶ Play</button></div>
-    <div class="ctl"><label class="h">Grid</label>
-      <div class="seg" id="grid"><button data-v="50">50 km</button><button data-v="100">100 km</button><button data-v="200">200 km</button></div></div>
-    <div class="ctl" id="cBand"><label class="h">Altitude at detection</label>
-      <div class="seg" id="band"><button data-v="all">All</button><button data-v="0">≤ 1 km</button><button data-v="1">1–3 km</button><button data-v="2">&gt; 3 km</button><button data-v="3">Unknown</button></div></div>
-    <div class="ctl"><label class="h">Layers</label>
-      <label class="chk" title="Cells where even the lowest 5 % of detections are above 3,000 m"><input type="checkbox" id="cov"> Poor low-level coverage</label><br>
-      <select id="flight" style="margin-top:6px"><option value="">Example flight: none</option></select></div>
-    <div class="ctl"><button class="btn" id="ref" title="15 Apr 2019, 14:00 UTC, 100 km, cell 786 → expected 42 / 45">Reference check (cell 786)</button></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="lbl" id="kAcL"></div><div class="val" id="kAc">–</div><div class="note" id="kAcN"></div></div></div></div>
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="lbl" id="kEvL"></div><div class="val" id="kEv">–</div><div class="note" id="kEvN"></div></div></div></div>
+    <div class="col-md-4" id="kCmpCard"><div class="card kpi h-100"><div class="card-body"><div class="lbl" id="kCmpL">Same hour, other year</div><div class="val" id="kCmp">–</div><div class="note" id="kCmpNote"></div></div></div></div>
   </div>
 
-  <div class="kpis">
-    <div class="card kpi"><div class="lbl" id="kAcL"></div><div class="val" id="kAc">–</div><div class="note" id="kAcN"></div></div>
-    <div class="card kpi"><div class="lbl" id="kEvL"></div><div class="val" id="kEv">–</div><div class="note" id="kEvN"></div></div>
-    <div class="card kpi" id="kCmpCard"><div class="lbl">Other year, same hour · <select id="cmp" style="padding:1px 4px;font-size:12px"><option value="weekday">same weekday</option><option value="date">same date</option></select></div><div class="val" id="kCmp">–</div><div class="note" id="kCmpNote"></div></div>
-    <div class="card kpi" id="kChkCard"><div class="lbl">Check: sum over cells</div><div class="val" id="kChk" style="font-size:18px">–</div><div class="note" id="kChkNote"></div></div>
-  </div>
-
-  <div class="main">
-    <div class="card">
+  <div class="row g-3 mb-3">
+    <div class="col-lg-8"><div class="card"><div class="card-body">
       <div class="mapwrap"><canvas id="map" aria-label="Grid map"></canvas><div class="tip" id="tip"></div></div>
-      <div class="legend"><span id="legTitle"></span><span id="legMin"></span><canvas id="legend" width="260" height="12"></canvas><span id="legMax"></span>
+      <div class="legend"><span id="legTitle"></span><span id="legMin"></span><canvas id="legend" width="220" height="12"></canvas><span id="legMax"></span>
         <span id="legZero"></span><span id="legNote"></span></div>
-      <div class="muted" id="flightInfo" style="margin-top:6px"></div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="card details" id="details" aria-live="polite"></div>
-      <div class="card details"><h2 id="histTitle"></h2><svg id="hist" style="width:100%;height:190px;display:block"></svg><div class="muted" id="histNote"></div></div>
+      <div class="muted mt-1" id="chk"></div>
+      <div class="muted mt-1" id="flightInfo"></div>
+    </div></div></div>
+    <div class="col-lg-4 d-flex flex-column gap-3">
+      <div class="card"><div class="card-body details" id="details" aria-live="polite"></div></div>
+      <div class="card"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-start"><h2 class="card-title" id="lineTitle"></h2><button class="btn btn-sm" id="tblBtn">Table</button></div>
+        <div><span class="lg"><i style="background:var(--series-2019)"></i>April 2019</span><span class="lg"><i style="background:var(--series-2020)"></i>April 2020</span></div>
+        <div style="position:relative"><svg id="line" role="img"></svg><div class="tip" id="ltip"></div></div>
+        <div class="muted" id="lineNote"></div>
+        <div id="tbl" hidden></div>
+      </div></div>
     </div>
   </div>
 
-  <div class="card chartcard">
-    <div class="row">
-      <h2 id="lineTitle"></h2>
-      <div><div class="seg" id="scope"><button data-v="region">Whole region</button><button data-v="cell">Selected cell</button></div>
-        <button class="btn" id="tblBtn" style="margin-left:8px">Table</button></div>
-    </div>
-    <div><span class="lg"><i style="background:var(--series-2019)"></i>April 2019</span><span class="lg"><i style="background:var(--series-2020)"></i>April 2020</span><span class="muted" id="lineNote"></span></div>
-    <div style="position:relative"><svg id="line" role="img"></svg><div class="tip" id="ltip"></div></div>
-    <div id="tbl" hidden></div>
+  <div class="row g-3 mb-3" id="baseRow">
+    <div class="col-lg-4"><div class="card kpi h-100"><div class="card-body">
+      <div class="lbl">COVID-19 effect, April 2020</div>
+      <div class="val" id="bEff" style="font-size:40px;color:var(--series-2020)">–</div>
+      <div id="bText" style="font-size:13.5px"></div>
+      <div class="note mt-2" id="bNote"></div>
+    </div></div></div>
+    <div class="col-lg-8"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Expected vs actual traffic, March–April 2020</h2>
+      <div><span class="lg"><i style="background:var(--series-2020)"></i>Actual</span><span class="lg"><i style="background:var(--text-secondary)"></i>Expected without COVID-19</span><span class="lg"><i style="background:var(--band);height:10px"></i>95 % range</span></div>
+      <div style="position:relative"><svg id="base" role="img" aria-label="Daily first and last detections in March and April 2020, actual versus expected" style="width:100%;height:200px;display:block"></svg><div class="tip" id="btip"></div></div>
+      <div class="muted">First &amp; last detections per day over the study area · seasonal baseline model from notebook 06 (<code>outputs/seasonal_baseline/</code>)</div>
+    </div></div></div>
   </div>
 
-  <ul class="notes">
-    <li>The data holds only the <b>first and last detection</b> of each flight, mostly near airports. A cell with no row in <code>europe_cell_hours.parquet</code> has 0 recorded detections; aircraft may still have flown over it between detections.</li>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body details"><h2 class="card-title" id="histTitle"></h2><svg id="hist" style="width:100%;height:170px;display:block"></svg><div class="muted" id="histNote"></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">About the data</h2>
+      <p class="muted mb-0">Each square counts the aircraft whose <b>first or last detection</b> of a flight fell inside it, mostly near airports. The map uses an equal-area projection (EPSG:6933), so the north looks flattened.</p>
+      <p class="muted mb-0 mt-1">Plane icon: Freepik, <a href="https://www.flaticon.com" target="_blank" rel="noopener">flaticon.com</a>.</p>
+      <details><summary class="muted" style="cursor:pointer;color:var(--tblr-primary)">Technical notes and sources</summary>
+      <ul class="notes">
+    <li>A cell with no row in <code>europe_cell_hours.parquet</code> has 0 recorded detections; aircraft may still have flown over it between detections.</li>
     <li>Cells are joined to their geometry on <code>grid_km</code> + <code>cell_id</code> (<code>europe_cells.csv</code>). Bounds are in metres (EPSG:6933); lon/lat corners are converted with pyproj.</li>
     <li>The regional aircraft total comes from <code>europe_hours.csv</code>, because one aircraft can appear in several cells in the same hour. The sum of endpoint events over cells equals the regional total on every grid.</li>
-    <li>Hourly mean = sum of that hour over all 30 days / 30 (days without a row count as 0). In April, CEST = UTC+2.</li>
+    <li>Average day = sum of that hour over all 30 days / 30 (days without a row count as 0). In April, CEST = UTC+2.</li>
     <li>Altitude filter: endpoints by altitude at detection (<code>europe_cell_hours_by_altitude.parquet</code>, <code>europe_hours_by_altitude.csv</code>). Coverage layer: hatched cells are those where even the lowest 5 % of detections were above 3,000 m (<code>europe_cell_coverage.csv</code>), i.e. low-flying aircraft are rarely seen there.</li>
     <li>Example flights: the six documented first–last connections (<code>selected_connections.csv</code>). The dashed line only joins the two detections; it is not the route flown.</li>
-    <li>Change view: monthly aircraft presences (sum of hourly distinct aircraft) per cell, 2020 vs 2019. Cells with fewer than 300 presences in April 2019 are not compared. White = same change as the whole region.</li>
+    <li>Change view: monthly aircraft presences (sum of hourly distinct aircraft) per cell, 2020 vs 2019. Cells with fewer than 300 presences in April 2019 are not compared. Grey = same change as the whole region.</li>
     <li>1 April 2019 was a Monday, 1 April 2020 a Wednesday. Easter: 21 April 2019 and 12 April 2020. OpenSky receiver coverage differs between the years; see <code>04_evaluation.ipynb</code>.</li>
-  </ul>
+      </ul></details>
+    </div></div></div>
+  </div>
 </div>
 
 <script>
@@ -149,9 +167,9 @@ const [X0, X1, Y0, Y1] = DATA.bounds;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EASTER = { 2019: 21, 2020: 12 };
 const MIN_PRES = 300;
-const RAMP = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
-const DIV_NEG = ["#f4f4f4", "#f8c9b4", "#f19774", "#e0603f", "#b8312a", "#7f1d1d"];  // fell more than the region
-const DIV_POS = ["#f4f4f4", "#c6dcf5", "#8cbaee", "#4f93e0", "#2369c0", "#0e3d7e"];  // fell less than the region
+const RAMP = ["#123a6b","#16467f","#1a5394","#1f61aa","#246fc0","#2c7fd6","#3d8fe6","#539eee","#6aaef3","#84bdf6","#9fcdf9","#bcdcfb","#dcedfd"];  // dark → bright on a dark map
+const DIV_NEG = ["#6b7584", "#8a4a36", "#ad4f33", "#d8603a", "#f0835a", "#fbb79b"];  // fell more than the region
+const DIV_POS = ["#6b7584", "#2f5b90", "#2f6db5", "#428ddf", "#74afef", "#b5d5fa"];  // fell less than the region
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pad = n => String(n).padStart(2, "0");
 const css = v => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
@@ -171,9 +189,9 @@ for (const [k, g] of Object.entries(DATA.grids)) {
 const BANDS = ["up_to_1000_m", "1000_to_3000_m", "above_3000_m", "missing"];
 const BAND_LABEL = ["≤ 1,000 m", "1,000–3,000 m", "> 3,000 m", "unknown altitude"];
 const HIST = dec(DATA.hist, Uint16Array);
-const S = { band: "all", cov: false, flight: "", cmp: "weekday", year: 2019, day: 15, hour: 14, grid: "100", metric: "ac", scope: "region", pinned: 786, hover: null };
+const S = { band: "all", cov: false, flight: "", cmp: "weekday", year: 2019, day: 15, hour: 14, grid: "50", view: "hour", count: "ac", pinned: null, hover: null, srcOpen: false };
 const hIdx = (y, d, h) => (y === 2019 ? 0 : 720) + (d - 1) * 24 + h;
-const isChg = () => S.metric === "chg";
+const isChg = () => S.view === "chg";
 
 // [aircraft, events] for one cell and hour, or null
 function lookup(g, h, cell) {
@@ -206,11 +224,11 @@ const cellChange = (g, c) => g.p19[c] >= MIN_PRES ? 100 * (g.p20[c] / g.p19[c] -
 function seg(id, key, conv = v => v) {
   const el = $(id);
   el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S[key] = conv(b.dataset.v); render(); });
-  return () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(conv(b.dataset.v) === S[key])));
+  return () => el.querySelectorAll("button").forEach(b => { const on = conv(b.dataset.v) === S[key]; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("active", on); });
 }
-const segs = [seg("year", "year", Number), seg("grid", "grid"), seg("metric", "metric"), seg("scope", "scope"), seg("band", "band")];
+const segs = [seg("year", "year", Number), seg("grid", "grid"), seg("view", "view"), seg("count", "count"), seg("band", "band")];
 $("cov").onchange = e => { S.cov = e.target.checked; render(); };
-for (const f of DATA.flights) $("flight").add(new Option(`Example flight ${f.id} (${f.year}, ${f.km} km)`, f.id));
+for (const f of DATA.flights) $("flight").add(new Option(`Flight ${f.id} (${f.year}, ${f.km} km)`, f.id));
 $("flight").onchange = e => { S.flight = e.target.value; render(); };
 $("grid").addEventListener("click", () => { S.pinned = null; }, true);
 const daySel = $("day"), hourEl = $("hour");
@@ -236,7 +254,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { S.hour = (S.hour + 1) % 24; render(); }
   if (e.key === "ArrowLeft") { S.hour = (S.hour + 23) % 24; render(); }
 });
-$("ref").onclick = () => { Object.assign(S, { year: 2019, day: 15, hour: 14, grid: "100", metric: "ac", scope: "region", pinned: 786 }); render(); };
+$("ref").onclick = () => { Object.assign(S, { year: 2019, day: 15, hour: 14, grid: "100", view: "hour", count: "ac", pinned: 786 }); render(); };
 $("tblBtn").onclick = () => { $("tbl").hidden = !$("tbl").hidden; };
 
 // ---------- colour ----------
@@ -259,7 +277,7 @@ function sizeMap() {
 }
 const px = x => (x - X0) / (X1 - X0) * geom.w, py = y => (Y1 - y) / (Y1 - Y0) * geom.h;
 function drawMap(A) {
-  const ctx = map.getContext("2d"), g = A.g, max = S.metric === "ev" ? g.max_ev : g.max_ac, vals = S.metric === "ev" ? A.ev : A.ac;
+  const ctx = map.getContext("2d"), g = A.g, max = S.count === "ev" ? g.max_ev : g.max_ac, vals = S.count === "ev" ? A.ev : A.ac;
   ctx.setTransform(geom.r, 0, 0, geom.r, 0, 0);
   ctx.clearRect(0, 0, geom.w, geom.h);
   const cw = geom.w / g.nx, ch = geom.h / g.ny, zero = css("--zero"), nodata = css("--nodata"), surf = css("--surface-1");
@@ -269,7 +287,7 @@ function drawMap(A) {
     else { const v = vals[c]; ctx.fillStyle = v ? seqColour(v, max) : zero; }
     ctx.fillRect(ix * cw, geom.h - (iy + 1) * ch, cw, ch);
   }
-  ctx.strokeStyle = surf; ctx.lineWidth = g.km === 50 ? 0.5 : 1; ctx.beginPath();
+  ctx.strokeStyle = surf; ctx.lineWidth = g.km === 50 ? 0.35 : 1; ctx.beginPath();
   for (let ix = 0; ix <= g.nx; ix++) { ctx.moveTo(ix * cw, 0); ctx.lineTo(ix * cw, geom.h); }
   for (let iy = 0; iy <= g.ny; iy++) { ctx.moveTo(0, iy * ch); ctx.lineTo(geom.w, iy * ch); }
   ctx.stroke();
@@ -305,18 +323,18 @@ function drawMap(A) {
 }
 function legend(g, max) {
   const lg = $("legend").getContext("2d");
-  for (let i = 0; i < 260; i++) {
-    lg.fillStyle = isChg() ? chgColour(-100 + 50 * i / 259, g.regionChange) : seqColour(Math.exp(i / 259 * Math.log(max)), max);
+  for (let i = 0; i < 220; i++) {
+    lg.fillStyle = isChg() ? chgColour(-100 + 50 * i / 219, g.regionChange) : seqColour(Math.exp(i / 219 * Math.log(max)), max);
     lg.fillRect(i, 0, 1, 12);
   }
   if (isChg()) {
-    $("legTitle").textContent = "Change in monthly aircraft presences:"; $("legMin").textContent = "−100%"; $("legMax").textContent = "−50% (or smaller drop)";
+    $("legTitle").textContent = "Change over the month:"; $("legMin").textContent = "−100%"; $("legMax").textContent = "−50% or less";
     $("legZero").innerHTML = `<span class="sw" style="background:var(--nodata)"></span> too few in 2019 · <span class="sw" style="background:var(--zero)"></span> none`;
-    $("legNote").textContent = `· white = whole region (${g.regionChange.toFixed(1)}%) · red fell more, blue fell less`;
+    $("legNote").textContent = `· grey = Europe average (${g.regionChange.toFixed(1)}%) · red fell more, blue fell less`;
   } else {
-    $("legTitle").textContent = (S.metric === "ev" ? "endpoint_events" : "distinct_aircraft") + " per cell:"; $("legMin").textContent = "1"; $("legMax").textContent = fmt(max);
+    $("legTitle").textContent = (S.count === "ev" ? "First & last detections" : "Aircraft") + " per square:"; $("legMin").textContent = "1"; $("legMax").textContent = fmt(max);
     $("legZero").innerHTML = `<span class="sw" style="background:var(--zero)"></span> 0 recorded detections`;
-    $("legNote").textContent = "· log scale, same for 2019 and 2020 (per grid and measure)";
+    $("legNote").textContent = "· log scale, same for both years";
   }
 }
 function cellAt(e) {
@@ -328,7 +346,7 @@ map.addEventListener("mousemove", e => { const c = cellAt(e); if (c !== S.hover)
 map.addEventListener("mouseleave", () => { S.hover = null; tip.style.display = "none"; render(); });
 map.addEventListener("click", e => { const c = cellAt(e); S.pinned = c === S.pinned ? null : c; render(); });
 function tipHtml(g, c) {
-  const head = `<div class="mono">${g.km} km · cell_id ${c}</div>`;
+  const head = `<div class="mono">${g.km} km square · cell ${c}</div>`;
   if (isChg()) {
     const v = cellChange(g, c);
     return head + `<div>Presences 2019: <b>${fmt(g.p19[c])}</b></div><div>Presences 2020: <b>${fmt(g.p20[c])}</b></div>` +
@@ -336,8 +354,8 @@ function tipHtml(g, c) {
   }
   const v = cellValue(g, hIdx(S.year, S.day, S.hour), c), p05 = g.p05[S.year][c];
   const extra = (S.band !== "all" ? `<div class="muted">altitude band: ${BAND_LABEL[+S.band]}</div>` : "") + (p05 >= 0 && p05 > -999 ? `<div class="muted">lowest 5 % of detections: ${fmt(p05)} m</div>` : "");
-  return head + extra + (v ? `<div>Distinct aircraft: <b>${v[0]}</b></div><div>Endpoint events: <b>${v[1]}</b></div>`
-    : `<div><b>0 recorded detections</b></div><div class="muted">no row for this cell and hour</div>`) + `<div class="muted">click to pin details</div>`;
+  return head + extra + (v ? `<div>Aircraft: <b>${v[0]}</b></div><div>First &amp; last detections: <b>${v[1]}</b></div>`
+    : `<div><b>0 recorded detections</b></div><div class="muted">no row for this cell and hour</div>`) + `<div class="muted">click to pin</div>`;
 }
 function positionTip(e) {
   if (S.hover == null) { tip.style.display = "none"; return; }
@@ -353,7 +371,7 @@ function positionTip(e) {
 const iso = (y, d, h) => `${y}-04-${pad(d)} ${pad(h)}:00:00+00:00`;
 function details() {
   const el = $("details"), g = G[S.grid];
-  if (S.pinned == null) { el.innerHTML = `<h2>Cell details</h2><p class="muted">Click a cell to see its numbers, bounds and the exact source row.</p>`; return; }
+  if (S.pinned == null) { el.innerHTML = `<h2 class="card-title">Square details</h2><p class="muted mb-0">Click a square on the map to see its numbers and its average day.</p>`; return; }
   const c = S.pinned, ix = c % g.nx, iy = Math.floor(c / g.nx), step = g.km * 1000, xmin = X0 + ix * step, ymin = Y0 + iy * step;
   const lon = [g.lon_edges[ix], g.lon_edges[ix + 1]], lat = [g.lat_edges[iy], g.lat_edges[iy + 1]], f3 = n => n.toFixed(3);
   let head, prov;
@@ -364,14 +382,15 @@ function details() {
   } else {
     const v = cellValue(g, hIdx(S.year, S.day, S.hour), c);
     head = `<div class="muted">${iso(S.year, S.day, S.hour).slice(0, 16)} – ${pad((S.hour + 1) % 24)}:00 UTC</div>` + (v
-      ? `<dl style="margin-top:8px"><dt>Distinct aircraft</dt><dd class="big">${v[0]}</dd><dt>Endpoint events</dt><dd class="big">${v[1]}</dd></dl>`
+      ? `<dl style="margin-top:8px"><dt>Aircraft</dt><dd class="big">${v[0]}</dd><dt>First &amp; last detections</dt><dd class="big">${v[1]}</dd></dl>`
       : `<p class="big" style="margin:8px 0 2px">0 recorded detections</p><p class="muted" style="margin-top:0">No row for this cell and hour.</p>`);
     prov = `${S.band === "all" ? "europe_cell_hours.parquet" : "europe_cell_hours_by_altitude.parquet"}<br>grid_km == ${g.km} &amp;&amp; cell_id == ${c}<br>&amp;&amp; utc_hour == ${iso(S.year, S.day, S.hour)}${S.band === "all" ? "" : `<br>&amp;&amp; band == "${BANDS[+S.band]}"`}<br>${v ? `→ distinct_aircraft=${v[0]}, endpoint_events=${v[1]}` : "→ no row (= 0)"}`;
   }
-  el.innerHTML = `<h2>Cell ${c} · ${g.km} km</h2>${head}
-    <dl><dt>ix, iy</dt><dd>${ix}, ${iy}</dd><dt>x (m)</dt><dd>[${fmt(xmin)}, ${fmt(xmin + step)})</dd><dt>y (m)</dt><dd>[${fmt(ymin)}, ${fmt(ymin + step)})</dd>
-      <dt>lon (°)</dt><dd>${f3(lon[0])} … ${f3(lon[1])}</dd><dt>lat (°)</dt><dd>${f3(lat[0])} … ${f3(lat[1])}</dd></dl>
-    <div class="prov mono"><b>Source</b><br>${prov}<br><br><b>Geometry</b><br>europe_cells.csv · grid_km=${g.km}, cell_id=${c} · EPSG:6933</div>`;
+  el.innerHTML = `<h2 class="card-title">Square ${c} · ${g.km} km</h2>${head}
+    <div class="muted">${f3(lat[0])}–${f3(lat[1])}° N, ${f3(lon[0])}–${f3(lon[1])}° E · click the square again to unpin</div>
+    <details ${S.srcOpen ? "open" : ""} ontoggle="S.srcOpen = this.open" style="margin-top:6px"><summary>Source and exact bounds</summary>
+    <dl style="margin-top:6px"><dt>ix, iy</dt><dd>${ix}, ${iy}</dd><dt>x (m)</dt><dd>[${fmt(xmin)}, ${fmt(xmin + step)})</dd><dt>y (m)</dt><dd>[${fmt(ymin)}, ${fmt(ymin + step)})</dd></dl>
+    <div class="prov mono"><b>Source</b><br>${prov}<br><br><b>Geometry</b><br>europe_cells.csv · grid_km=${g.km}, cell_id=${c} · EPSG:6933</div></details>`;
 }
 
 // ---------- KPIs ----------
@@ -385,29 +404,29 @@ function kpis(A) {
   if (isChg()) {
     const sum = k => { const s = { 2019: 0, 2020: 0 }; for (let i = 0; i < 1440; i++) s[i < 720 ? 2019 : 2020] += R[k][i]; return s; };
     const e = sum("ev"), a = sum("ac");
-    $("kAcL").textContent = "Mean distinct aircraft per hour, 2019 → 2020"; $("kAc").textContent = `${fmt(a[2019] / 720)} → ${fmt(a[2020] / 720)}`;
+    $("kAcL").textContent = "Aircraft per hour, April average"; $("kAc").textContent = `${fmt(a[2019] / 720)} → ${fmt(a[2020] / 720)}`;
     $("kAcN").textContent = `${(100 * (a[2020] / a[2019] - 1)).toFixed(1)}% · europe_hours.csv`;
-    $("kEvL").textContent = "Endpoint events per day, 2019 → 2020"; $("kEv").textContent = `${fmt(e[2019] / 30)} → ${fmt(e[2020] / 30)}`;
+    $("kEvL").textContent = "First & last detections per day, April average"; $("kEv").textContent = `${fmt(e[2019] / 30)} → ${fmt(e[2020] / 30)}`;
     $("kEvN").textContent = `${(100 * (e[2020] / e[2019] - 1)).toFixed(1)}% · EUROCONTROL reports −88.2% flights`;
   } else {
     const src = S.band === "all" ? "europe_hours.csv" : "europe_hours_by_altitude.csv", bl = S.band === "all" ? "" : ` (${BAND_LABEL[+S.band]})`;
-    $("kAcL").textContent = `Distinct aircraft in the region${bl}, selected hour`; $("kAc").textContent = fmt(regionSeries("ac")[h]); $("kAcN").innerHTML = `from <code>${src}</code>`;
-    $("kEvL").textContent = `Endpoint events in the region${bl}, selected hour`; $("kEv").textContent = fmt(regionSeries("ev")[h]); $("kEvN").innerHTML = `from <code>${src}</code>`;
+    $("kAcL").textContent = `Aircraft over Europe${bl}, this hour`; $("kAc").textContent = fmt(regionSeries("ac")[h]); $("kAcN").innerHTML = `from <code>${src}</code>`;
+    $("kEvL").textContent = `First & last detections${bl}, this hour`; $("kEv").textContent = fmt(regionSeries("ev")[h]); $("kEvN").innerHTML = `from <code>${src}</code>`;
   }
-  const key = S.metric === "ev" ? "ev" : "ac", a = regionSeries(key)[h], b = regionSeries(key)[ho];
+  const key = S.count === "ev" ? "ev" : "ac", a = regionSeries(key)[h], b = regionSeries(key)[ho];
   const base = S.year === 2019 ? a : b, cur = S.year === 2019 ? b : a, ch = base ? (cur / base - 1) * 100 : 0;
+  $("kCmpL").textContent = `Same hour in ${other}`;
   $("kCmp").textContent = fmt(b);
-  $("kCmpNote").textContent = `${od} Apr ${other} (${WD[new Date(Date.UTC(other, 3, od)).getUTCDay()]}) · ${key === "ac" ? "distinct aircraft" : "endpoint events"} · 2019→2020: ${ch > 0 ? "+" : ""}${ch.toFixed(1)}%`;
+  $("kCmpNote").textContent = `${od} Apr ${other} (${WD[new Date(Date.UTC(other, 3, od)).getUTCDay()]}, ${S.cmp === "date" ? "same date" : "same weekday"}) · 2019→2020: ${ch > 0 ? "+" : ""}${ch.toFixed(1)}%`;
   const RA = regionSeries("ac"), RE = regionSeries("ev"), okEv = A.sEv === RE[h];
-  $("kChk").innerHTML = `<span class="${okEv ? "ok" : "bad"}">${okEv ? "✓" : "✗"} Σ events = ${fmt(A.sEv)}</span>`;
-  $("kChkNote").textContent = `${fmt(A.rows)} cells with detections · Σ aircraft over cells = ${fmt(A.sAc)} ≥ ${fmt(RA[h])} in the region; the ${fmt(A.sAc - RA[h])} extra are aircraft counted in more than one cell`;
+  $("chk").innerHTML = isChg() ? "" : `<span class="${okEv ? "ok" : "bad"}">${okEv ? "✓" : "✗"}</span> Check: detections summed over all ${fmt(A.rows)} squares = ${fmt(A.sEv)} = Europe total`;
 }
 
 // ---------- line chart ----------
 const svg = $("line"), ltip = $("ltip");
 function profile(year) {
-  const out = new Array(24).fill(0), key = S.metric === "ev" ? "ev" : "ac";
-  if (S.scope === "cell" && S.pinned != null) {
+  const out = new Array(24).fill(0), key = S.count === "ev" ? "ev" : "ac";
+  if (S.pinned != null) {
     const g = G[S.grid];
     for (let d = 1; d <= 30; d++) for (let h = 0; h < 24; h++) { const v = cellValue(g, hIdx(year, d, h), S.pinned); if (v) out[h] += v[key === "ac" ? 0 : 1]; }
   } else {
@@ -418,16 +437,14 @@ function profile(year) {
 }
 function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
 function drawLine() {
-  if (S.scope === "cell" && S.pinned == null) S.scope = "region";
-  const p = { 2019: profile(2019), 2020: profile(2020) }, W = svg.clientWidth, H = 300, m = { l: 52, r: 16, t: 12, b: 34 };
+  const p = { 2019: profile(2019), 2020: profile(2020) }, W = svg.clientWidth, H = 210, m = { l: 40, r: 10, t: 10, b: 26 };
   const ymax = niceMax(Math.max(...p[2019], ...p[2020])), x = h => m.l + h / 23 * (W - m.l - m.r), y = v => H - m.b - v / ymax * (H - m.t - m.b);
   const r1 = v => (Math.round(v * 10) / 10).toLocaleString("en-US");
-  $("lineTitle").textContent = `Mean ${S.metric === "ev" ? "endpoint events" : "distinct aircraft"}${S.band === "all" ? "" : " (" + BAND_LABEL[+S.band] + ")"} per UTC hour` + (S.scope === "cell" ? ` · cell ${S.pinned} (${S.grid} km)` : " · whole region");
-  $("lineNote").textContent = S.scope === "cell" ? `sum of the hour over 30 days / 30 (days without a row = 0) · ${S.band === "all" ? "europe_cell_hours.parquet" : "europe_cell_hours_by_altitude.parquet"}` : `sum of the hour over 30 days / 30 · ${S.band === "all" ? "europe_hours.csv" : "europe_hours_by_altitude.csv"} · click the chart to pick an hour`;
+  $("lineTitle").textContent = `Average day · ${S.count === "ev" ? "detections" : "aircraft"} per hour` + (S.pinned != null ? ` · square ${S.pinned}` : " · all of Europe");
+  $("lineNote").textContent = "Mean over the 30 days of April · hours in UTC (CEST = UTC+2) · click to pick an hour";
   let s = "";
-  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${r1(v)}</text>`; }
-  for (let h = 0; h < 24; h += 3) s += `<text x="${x(h)}" y="${H - m.b + 16}" text-anchor="middle">${pad(h)}</text>`;
-  s += `<text x="${(W + m.l - m.r) / 2}" y="${H - 2}" text-anchor="middle">UTC hour (CEST = UTC+2)</text>`;
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; if (i % 2) continue; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${r1(v)}</text>`; }
+  for (let h = 0; h < 24; h += 6) s += `<text x="${x(h)}" y="${H - m.b + 16}" text-anchor="middle">${pad(h)}</text>`;
   if (!isChg()) s += `<line x1="${x(S.hour)}" x2="${x(S.hour)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>`;
   for (const yr of [2019, 2020]) {
     const col = `var(--series-${yr})`;
@@ -456,24 +473,23 @@ function render() {
   segs.forEach(f => f());
   if (+daySel.dataset.year !== S.year) { fillDays(); daySel.dataset.year = S.year; }
   daySel.value = S.day; hourEl.value = S.hour;
-  for (const id of ["cYear", "cDay", "cHour", "cBand", "kCmpCard", "kChkCard"]) $(id).classList.toggle("off", isChg());
-  $("hourlbl").textContent = `${pad(S.hour)}:00–${pad((S.hour + 1) % 24)}:00 UTC (${pad((S.hour + 2) % 24)}:00 CEST)`;
-  $("scope").querySelector('[data-v="cell"]').disabled = S.pinned == null;
+  for (const id of ["cYear", "cDay", "cHour", "cBand", "cCount", "cCmp", "kCmpCard"]) $(id).classList.toggle("off", isChg());
+  $("hourlbl").textContent = `${pad(S.hour)}:00 UTC (${pad((S.hour + 2) % 24)}:00 CEST)`;
   const A = hourArrays();
   drawMap(A); details(); kpis(A); drawLine(); drawHist();
 }
 
 // ---------- altitude histogram ----------
 function drawHist() {
-  const svgH = $("hist"), W = svgH.clientWidth, H = 190, m = { l: 40, r: 8, t: 8, b: 30 }, nb = 26;
+  const svgH = $("hist"), W = svgH.clientWidth, H = 170, m = { l: 40, r: 8, t: 8, b: 30 }, nb = 26;
   let series, title, note;
   if (isChg()) {
     series = [2019, 2020].map(y => { const s = new Array(nb).fill(0); for (let i = y === 2019 ? 0 : 720, e = i + 720; i < e; i++) for (let b = 0; b < nb; b++) s[b] += HIST[i * nb + b]; const t = s.reduce((a, b) => a + b, 0); return { y, v: s.map(x => 100 * x / t) }; });
-    title = "Altitude of endpoints, whole month (% per 500 m)"; note = "Blue = April 2019, orange = April 2020 · share of each year's endpoints with a known altitude · europe_altitude_histogram.csv";
+    title = "Altitude at detection, whole month (% per 500 m)"; note = "Blue = April 2019, orange = April 2020 · share of each year's endpoints with a known altitude · europe_altitude_histogram.csv";
   } else {
     const h = hIdx(S.year, S.day, S.hour), v = Array.from(HIST.slice(h * nb, h * nb + nb));
     series = [{ y: S.year, v }];
-    title = `Altitude of endpoints, ${S.day} Apr ${S.year} ${pad(S.hour)}:00 UTC`; note = `Whole region, ${fmt(v.reduce((a, b) => a + b, 0))} endpoints with a known altitude · europe_altitude_histogram.csv`;
+    title = `Altitude at detection · ${S.day} Apr ${S.year}, ${pad(S.hour)}:00 UTC`; note = `Whole region, ${fmt(v.reduce((a, b) => a + b, 0))} endpoints with a known altitude · europe_altitude_histogram.csv`;
   }
   const vmax = niceMax(Math.max(...series.flatMap(s => s.v), 1)), bw = (W - m.l - m.r) / nb, y = v => H - m.b - v / vmax * (H - m.t - m.b);
   let s = "";
@@ -487,8 +503,42 @@ function drawHist() {
   svgH.setAttribute("viewBox", `0 0 ${W} ${H}`); svgH.innerHTML = s;
   $("histTitle").textContent = title; $("histNote").textContent = note;
 }
-sizeMap(); render();
-addEventListener("resize", () => { sizeMap(); render(); });
+// ---------- seasonal baseline ----------
+function drawBaseline() {
+  const B = DATA.baseline;
+  if (!B) { $("baseRow").hidden = true; return; }
+  const f1 = v => (v > 0 ? "+" : "") + v.toFixed(1).replace("-", "−") + " %";
+  const onset = new Date(B.onset + "T00:00Z"), mon = ["Jan", "Feb", "Mar", "Apr"];
+  const onsetTxt = `${onset.getUTCDate()} ${["January", "February", "March", "April"][onset.getUTCMonth()]} ${onset.getUTCFullYear()}`;
+  $("bEff").textContent = f1(B.effect);
+  $("bText").innerHTML = `Actual April 2020 traffic was <b>${Math.abs(B.effect).toFixed(1)} % below</b> what the model expected without COVID-19 (95 % CI ${Math.abs(B.ci[1]).toFixed(1)}–${Math.abs(B.ci[0]).toFixed(1)} %). The drop began on <b>${onsetTxt}</b>.`;
+  $("bNote").textContent = `Expected April 2020 was ${f1(B.expected_vs_2019)} vs April 2019, so the simple 2019→2020 change (${f1(B.naive)}) slightly understates the drop. Model R² ${B.r2.toFixed(2)}; on unseen February 2020 its daily error was ${B.mape.toFixed(1)} % and ${B.coverage.toFixed(0)} % of days fell inside the 95 % range.`;
+  const svgB = $("base"), W = svgB.clientWidth, H = 200, m = { l: 48, r: 12, t: 10, b: 24 }, n = B.date.length;
+  const ymax = niceMax(Math.max(...B.hi, ...B.obs)), x = i => m.l + i / (n - 1) * (W - m.l - m.r), y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const line = arr => arr.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("");
+  let s = "";
+  for (let i = 0; i <= 2; i++) { const v = ymax * i / 2; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  B.date.forEach((d, i) => { const dd = +d.slice(8); if (dd === 1 || dd === 15) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${dd} ${mon[+d.slice(5, 7) - 1]}</text>`; });
+  s += `<path d="${line(B.hi)}${B.lo.map((v, i) => "L" + x(n - 1 - i).toFixed(1) + "," + y(B.lo[n - 1 - i]).toFixed(1)).join("")}Z" fill="var(--band)"/>`;
+  s += `<path d="${line(B.exp)}" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s += `<path d="${line(B.obs)}" fill="none" stroke="var(--series-2020)" stroke-width="2"/>`;
+  const oi = B.date.indexOf(B.onset);
+  if (oi >= 0) s += `<line x1="${x(oi)}" x2="${x(oi)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-primary)" stroke-dasharray="2 3"/><text x="${x(oi) + 5}" y="${m.t + 10}" style="fill:var(--text-primary)">drop begins ${onset.getUTCDate()} Mar</text>`;
+  s += `<line id="bx" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-secondary)" visibility="hidden"/><rect id="bhit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
+  svgB.setAttribute("viewBox", `0 0 ${W} ${H}`); svgB.innerHTML = s;
+  const hit = svgB.querySelector("#bhit"), bx = svgB.querySelector("#bx"), bt = $("btip");
+  hit.onmousemove = e => {
+    const b = svgB.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - b.left - m.l) / (W - m.l - m.r) * (n - 1)))), d = B.date[i];
+    bx.setAttribute("x1", x(i)); bx.setAttribute("x2", x(i)); bx.setAttribute("visibility", "visible");
+    bt.innerHTML = `<div class="mono">${+d.slice(8)} ${mon[+d.slice(5, 7) - 1]} 2020</div><div>Actual: <b>${fmt(B.obs[i])}</b></div><div>Expected: <b>${fmt(B.exp[i])}</b> <span class="muted">(${fmt(B.lo[i])}–${fmt(B.hi[i])})</span></div><div class="muted">${f1(100 * (B.obs[i] / B.exp[i] - 1))} vs expected</div>`;
+    bt.style.display = "block";
+    let lx = e.clientX - b.left + 14; if (lx + bt.offsetWidth > b.width) lx -= bt.offsetWidth + 28;
+    bt.style.left = lx + "px"; bt.style.top = "10px";
+  };
+  hit.onmouseleave = () => { bt.style.display = "none"; bx.setAttribute("visibility", "hidden"); };
+}
+sizeMap(); render(); drawBaseline();
+addEventListener("resize", () => { sizeMap(); render(); drawBaseline(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 </script>
 </body>

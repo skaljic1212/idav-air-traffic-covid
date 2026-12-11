@@ -1,13 +1,15 @@
-# Air traffic in Europe, April 2019 vs April 2020
+# CoSky
 
-IDAV project · OpenSky COVID-19 flight lists, April 2019 and April 2020.
+**CoSky** (COVID-19 + sky) is our IDAV project on air traffic over Europe in April 2019 vs April 2020, using the OpenSky COVID-19 flight lists.
 
 ## Start here
 
 - **Report:** `report/REPORT.pdf` (source: `report/REPORT.md`): research questions, methods, results and limitations.
 - **Presentation:** `presentation/IDAV_presentation.pptx`, demo script `presentation/DEMO_SCRIPT.md`, backup screen recording `presentation/dashboard_demo.webm`.
-- **Dashboard:** open `dashboard/index.html` in a browser. It needs no installation or server. See `dashboard/README.md` for how to rebuild it.
+- **Dashboard (CoSky):** open `dashboard/index.html` in a browser. It needs no installation or server. See `dashboard/README.md` for how to rebuild it.
 - **Main result:** recorded air traffic over Europe fell by 86.8 % (95 % CI 85.9–87.8 %) from April 2019 to April 2020; EUROCONTROL reports −88.2 %. Against a seasonal baseline model of the traffic expected without COVID-19, the drop is 87.6 % (95 % CI 86.6–88.5 %), starting on 11 March 2020 (notebook 06).
+
+The CoSky plane icon is by Freepik from [flaticon.com](https://www.flaticon.com).
 
 ## Getting the data
 
