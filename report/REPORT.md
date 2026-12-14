@@ -34,6 +34,17 @@ We answer five research questions:
 
 **Study area.** A rectangle in the equal-area projection EPSG:6933 (x from −1,400 to 3,400 km, y from 4,200 to 6,600 km; about 14.5° W – 35.0° E and 35.2° – 64.1° N). It covers continental Europe, the British Isles, southern Scandinavia, western Turkey and the North African coast. Northern Scandinavia, Moscow and the Canary Islands lie outside.
 
+**Why only Europe.** The OpenSky flight lists cover the whole world, but we deliberately restrict the study to Europe, for four reasons:
+
+1. *Receiver coverage.* OpenSky relies on volunteer receivers, and they are densest in Europe. Over large parts of Africa, Asia, South America and the oceans many flights are seen late, partly or not at all. A global comparison would mix real changes in traffic with gaps in coverage, which is exactly the artefact RQ4 sets out to rule out.
+2. *An official benchmark.* EUROCONTROL publishes traffic figures for the European network (−88.2 % flights in April 2020). This lets us check our estimate against an independent source (RQ1); we have no equally consistent benchmark for the other regions.
+3. *One pandemic phase.* European lockdowns started within about a week of each other (Italy 9–10 March, Spain 14 March, France 17 March 2020), so April 2020 is one clear lockdown month and one onset date (11 March) is meaningful. Globally the phases differ: Chinese traffic collapsed in February and was already recovering in April, while other regions closed later. One April-to-April number for the world would average different stages of the pandemic.
+4. *Equal-area grids and data size.* A single rectangle in EPSG:6933 keeps the 50, 100 and 200 km cells equal in area and the grid small enough for an offline dashboard (4,608 cells at 50 km). A global 50 km grid would have about 200,000 cells, most of them over oceans with no detections.
+
+5. *Practical problems with the worldwide data.* Each monthly file covers the whole world (about 17 million flights for the eight months we use, 1.2 GB compressed). Downloading the large worldwide files failed several times, and loading all worldwide rows at once was too heavy for our laptops. Our code therefore reads the files in chunks and keeps only the endpoints inside the European rectangle; a worldwide analysis would also need a worldwide grid, coverage checks per region and a much larger dashboard.
+
+A global comparison is possible with the same data and code, but it would need a separate coverage analysis for each region; we list it as future work.
+
 ## 3. Methods
 
 **Cleaning** (notebook 02). Each flight is split into two endpoint observations. Exact duplicates, invalid aircraft IDs, unusable or reversed times and invalid coordinates are removed. Endpoints of the same aircraft at the same time with conflicting coordinates are dropped (834). Coincident duplicates are merged (421), and implausible or conflicting altitudes are cleared. In total 6,434,656 of 6,436,014 candidate endpoints (99.98 %) are kept. Every rule is counted in `cleaning_report.csv`.
@@ -202,6 +213,8 @@ Night operations, mostly cargo, were more resilient than daytime passenger traff
 - Airport codes are OpenSky estimates and are missing for 21 % (2019) and 13 % (2020) of European endpoints, so the country and airport results cover only the assigned part.
 
 - The study rectangle is not a political or ATC boundary, so it is not identical to EUROCONTROL's area.
+
+- The study covers Europe only (see Section 2, *Why only Europe*), so the results describe the European lockdown, not world air traffic.
 
 - The seasonal baseline learns the seasonal pattern from one year (2019) and the year-on-year change from two months (January–February 2020). It cannot rule out other shocks in spring 2020, but none of comparable size is known, and the onset coincides with the pandemic declaration.
 

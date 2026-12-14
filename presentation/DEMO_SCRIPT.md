@@ -37,6 +37,13 @@
 
 ## Likely questions
 
+- **Why only Europe, when the OpenSky data is worldwide?**
+  - Coverage: volunteer receivers are densest in Europe; elsewhere a drop could just be missing receivers.
+  - Benchmark: EUROCONTROL's −88.2 % lets us check our number; other regions have no equally consistent source.
+  - Same phase: European lockdowns started within a week (Italy 9–10 March, Spain 14, France 17), while China was already recovering in April and others closed later.
+  - Equal-area grid: one European rectangle keeps the dashboard small (4,608 cells at 50 km); a global 50 km grid would be ~200,000 cells, mostly empty ocean.
+  - Practical problems: downloading the large worldwide files failed several times, and loading all worldwide rows at once was too heavy for our laptops, so the code reads the files in chunks and keeps only Europe.
+  - A global version is possible with the same code; it is listed as future work.
 - **Is the drop caused by fewer receivers?**
   - The coverage-robust subsets all give −84.5 % to −91.3 %.
   - The result matches EUROCONTROL within 1.5 points.
