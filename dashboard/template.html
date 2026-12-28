@@ -62,6 +62,12 @@ table.t { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-va
 table.t td, table.t th { padding: 2px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
 .notes { font-size: 12.5px; color: var(--text-secondary); padding-left: 18px; margin: 10px 0 0; }
 .notes li { margin-bottom: 4px; }
+h2.sec { font-size: 20px; font-weight: 700; margin: 26px 0 4px; }
+table.t th { color: var(--text-secondary); font-weight: 600; }
+table.t td.l, table.t th.l { text-align: left; }
+#tests td:not(:nth-child(2)) { white-space: nowrap; }
+.kchip { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 12.5px; }
+.kchip i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 </style>
 </head>
 <body>
@@ -140,6 +146,51 @@ table.t td, table.t th { padding: 2px 8px; border-bottom: 1px solid var(--grid);
     </div></div></div>
   </div>
 
+  <div id="anaRow">
+  <h2 class="sec">Models &amp; analysis</h2>
+  <p class="muted mb-3">Results of the statistical models and regional studies behind the report (notebooks 03b, 04 and 05). Hover a bar, line or square for its value.</p>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">K-means: busy squares grouped by their daily rhythm</h2>
+      <div id="kLeg"></div>
+      <svg id="kmap" role="img" aria-label="Map of busy 100 km squares coloured by k-means group" style="width:100%;display:block"></svg>
+      <div class="muted" id="kNote"></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Average April 2019 day of each group</h2>
+      <div id="kLeg2"></div>
+      <svg id="kprof" role="img" aria-label="Share of first and last detections per UTC hour for each group" style="width:100%;height:210px;display:block"></svg>
+      <div class="muted" id="kSil"></div>
+    </div></div></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Is the drop caused by missing receivers?</h2>
+      <svg id="rob" role="img" aria-label="Change in coverage-robust subsets compared with EUROCONTROL" style="width:100%;display:block"></svg>
+      <div class="muted">If lost receivers explained the drop, the well-covered and low-altitude subsets would fall much less. They do not. Dashed line: EUROCONTROL, −88.2 %.</div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Which aircraft were still flying?</h2>
+      <div><span class="lg"><i style="background:var(--series-2019)"></i>April 2019</span><span class="lg"><i style="background:var(--series-2020)"></i>April 2020</span></div>
+      <svg id="fleet" role="img" aria-label="Share of first-last connections by aircraft class" style="width:100%;display:block"></svg>
+      <div class="muted" id="fleetNote"></div>
+    </div></div></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-5"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Share of detections in the 50 busiest squares</h2>
+      <div><span class="lg"><i style="background:var(--series-2019)"></i>April 2019</span><span class="lg"><i style="background:var(--series-2020)"></i>April 2020</span></div>
+      <svg id="hub" role="img" aria-label="Share of first and last detections in the 50 busiest 2019 squares by UTC hour" style="width:100%;height:200px;display:block"></svg>
+      <div class="muted">100 km squares, busiest by April 2019. In 2020 traffic was spread more evenly during the day: the big hubs lost more than the rest.</div>
+    </div></div></div>
+    <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+      <h2 class="card-title">Statistical tests</h2>
+      <div id="tests"></div>
+      <div class="muted mt-1">Rank-based tests, because hourly counts are skewed. Effect sizes: ε² (Kruskal–Wallis) and rank-biserial r (Mann–Whitney); values above 0.5 in size are large. Green = p &lt; 0.05.</div>
+    </div></div></div>
+  </div>
+  </div>
+
   <div class="row g-3">
     <div class="col-lg-6"><div class="card h-100"><div class="card-body details"><h2 class="card-title" id="histTitle"></h2><svg id="hist" style="width:100%;height:170px;display:block"></svg><div class="muted" id="histNote"></div></div></div></div>
     <div class="col-lg-6"><div class="card h-100"><div class="card-body">
@@ -167,15 +218,14 @@ const [X0, X1, Y0, Y1] = DATA.bounds;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EASTER = { 2019: 21, 2020: 12 };
 const MIN_PRES = 300;
-const RAMP = ["#123a6b","#16467f","#1a5394","#1f61aa","#246fc0","#2c7fd6","#3d8fe6","#539eee","#6aaef3","#84bdf6","#9fcdf9","#bcdcfb","#dcedfd"];  // dark → bright on a dark map
-const DIV_NEG = ["#6b7584", "#8a4a36", "#ad4f33", "#d8603a", "#f0835a", "#fbb79b"];  // fell more than the region
-const DIV_POS = ["#6b7584", "#2f5b90", "#2f6db5", "#428ddf", "#74afef", "#b5d5fa"];  // fell less than the region
+const RAMP = ["#123a6b","#16467f","#1a5394","#1f61aa","#246fc0","#2c7fd6","#3d8fe6","#539eee","#6aaef3","#84bdf6","#9fcdf9","#bcdcfb","#dcedfd"];
+const DIV_NEG = ["#6b7584", "#8a4a36", "#ad4f33", "#d8603a", "#f0835a", "#fbb79b"];
+const DIV_POS = ["#6b7584", "#2f5b90", "#2f6db5", "#428ddf", "#74afef", "#b5d5fa"];
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pad = n => String(n).padStart(2, "0");
 const css = v => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
 const $ = id => document.getElementById(id);
 
-// ---------- decode ----------
 function dec(s, T) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }
 const G = {};
 for (const [k, g] of Object.entries(DATA.grids)) {
@@ -193,7 +243,6 @@ const S = { band: "all", cov: false, flight: "", cmp: "weekday", year: 2019, day
 const hIdx = (y, d, h) => (y === 2019 ? 0 : 720) + (d - 1) * 24 + h;
 const isChg = () => S.view === "chg";
 
-// [aircraft, events] for one cell and hour, or null
 function lookup(g, h, cell) {
   let lo = g.offsets[h], hi = g.offsets[h + 1] - 1;
   while (lo <= hi) { const m = (lo + hi) >> 1, c = g.cell[m]; if (c === cell) return [g.ac[m], g.ev[m]]; if (c < cell) lo = m + 1; else hi = m - 1; }
@@ -220,7 +269,6 @@ function hourArrays() {
 }
 const cellChange = (g, c) => g.p19[c] >= MIN_PRES ? 100 * (g.p20[c] / g.p19[c] - 1) : null;
 
-// ---------- controls ----------
 function seg(id, key, conv = v => v) {
   const el = $(id);
   el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S[key] = conv(b.dataset.v); render(); });
@@ -257,17 +305,14 @@ document.addEventListener("keydown", e => {
 $("ref").onclick = () => { Object.assign(S, { year: 2019, day: 15, hour: 14, grid: "100", view: "hour", count: "ac", pinned: 786 }); render(); };
 $("tblBtn").onclick = () => { $("tbl").hidden = !$("tbl").hidden; };
 
-// ---------- colour ----------
 function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function ramp(stops, t) {
   const R = stops.map(hex2rgb), x = Math.max(0, Math.min(1, t)) * (R.length - 1), i = Math.min(R.length - 2, Math.floor(x)), f = x - i;
   return `rgb(${R[i].map((a, k) => Math.round(a + (R[i + 1][k] - a) * f))})`;
 }
 const seqColour = (v, max) => ramp(RAMP, max <= 1 ? 1 : Math.log(v) / Math.log(max));
-// centred on the regional change; -100 % and -50 % are the ends
 const chgColour = (v, centre) => v < centre ? ramp(DIV_NEG, (centre - v) / (centre + 100)) : ramp(DIV_POS, (v - centre) / (-50 - centre));
 
-// ---------- map ----------
 const map = $("map"), tip = $("tip");
 let geom = null;
 function sizeMap() {
@@ -367,7 +412,6 @@ function positionTip(e) {
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
 
-// ---------- details panel ----------
 const iso = (y, d, h) => `${y}-04-${pad(d)} ${pad(h)}:00:00+00:00`;
 function details() {
   const el = $("details"), g = G[S.grid];
@@ -393,8 +437,6 @@ function details() {
     <div class="prov mono"><b>Source</b><br>${prov}<br><br><b>Geometry</b><br>europe_cells.csv · grid_km=${g.km}, cell_id=${c} · EPSG:6933</div></details>`;
 }
 
-// ---------- KPIs ----------
-// 1 April 2019 is a Monday, 1 April 2020 a Wednesday
 function otherDay() {
   if (S.cmp === "date") return S.day;
   return S.year === 2020 ? (S.day + 2 <= 30 ? S.day + 2 : S.day - 5) : (S.day - 2 >= 1 ? S.day - 2 : S.day + 5);
@@ -422,7 +464,6 @@ function kpis(A) {
   $("chk").innerHTML = isChg() ? "" : `<span class="${okEv ? "ok" : "bad"}">${okEv ? "✓" : "✗"}</span> Check: detections summed over all ${fmt(A.rows)} squares = ${fmt(A.sEv)} = Europe total`;
 }
 
-// ---------- line chart ----------
 const svg = $("line"), ltip = $("ltip");
 function profile(year) {
   const out = new Array(24).fill(0), key = S.count === "ev" ? "ev" : "ac";
@@ -468,7 +509,6 @@ function drawLine() {
     p[2019].map((v, h) => `<tr><td>${pad(h)}:00</td><td>${v.toFixed(1)}</td><td>${p[2020][h].toFixed(1)}</td><td>${v ? ((p[2020][h] / v - 1) * 100).toFixed(1) + "%" : "–"}</td></tr>`).join("") + "</table>";
 }
 
-// ---------- render ----------
 function render() {
   segs.forEach(f => f());
   if (+daySel.dataset.year !== S.year) { fillDays(); daySel.dataset.year = S.year; }
@@ -479,7 +519,6 @@ function render() {
   drawMap(A); details(); kpis(A); drawLine(); drawHist();
 }
 
-// ---------- altitude histogram ----------
 function drawHist() {
   const svgH = $("hist"), W = svgH.clientWidth, H = 170, m = { l: 40, r: 8, t: 8, b: 30 }, nb = 26;
   let series, title, note;
@@ -503,7 +542,6 @@ function drawHist() {
   svgH.setAttribute("viewBox", `0 0 ${W} ${H}`); svgH.innerHTML = s;
   $("histTitle").textContent = title; $("histNote").textContent = note;
 }
-// ---------- seasonal baseline ----------
 function drawBaseline() {
   const B = DATA.baseline;
   if (!B) { $("baseRow").hidden = true; return; }
@@ -537,8 +575,97 @@ function drawBaseline() {
   };
   hit.onmouseleave = () => { bt.style.display = "none"; bx.setAttribute("visibility", "hidden"); };
 }
-sizeMap(); render(); drawBaseline();
-addEventListener("resize", () => { sizeMap(); render(); drawBaseline(); });
+const KC = ["#2fc4b2", "#b48cf2"];
+function analysisTip(svg, tipEl) {
+  svg.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      const b = svg.parentElement.getBoundingClientRect();
+      tipEl.innerHTML = el.dataset.tip; tipEl.style.display = "block";
+      let lx = e.clientX - b.left + 14; if (lx + tipEl.offsetWidth > b.width) lx -= tipEl.offsetWidth + 28;
+      tipEl.style.left = lx + "px"; tipEl.style.top = (e.clientY - b.top + 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tipEl.style.display = "none"; });
+  });
+}
+function withTip(id) {
+  const svg = $(id);
+  if (!svg.parentElement.classList.contains("tipwrap")) {
+    const w = document.createElement("div"); w.className = "tipwrap"; w.style.position = "relative";
+    svg.parentNode.insertBefore(w, svg); w.appendChild(svg);
+    const t = document.createElement("div"); t.className = "tip"; w.appendChild(t);
+  }
+  return [svg, svg.parentElement.querySelector(".tip")];
+}
+function hbars(id, rows, opt) {
+  const [svg, tip] = withTip(id), W = svg.clientWidth || 500, rowH = opt.rowH || 26, m = { l: opt.left || 200, r: 64, t: 6, b: 22 };
+  const H = m.t + m.b + rows.length * rowH, lo = opt.lo, hi = opt.hi, x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  let s = "";
+  for (const v of opt.ticks) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/><text x="${x(v)}" y="${H - 6}" text-anchor="middle">${opt.tick(v)}</text>`;
+  rows.forEach((r, i) => {
+    const y0 = m.t + i * rowH;
+    s += `<text x="${m.l - 8}" y="${y0 + rowH / 2 + 4}" text-anchor="end" style="fill:var(--text-primary)">${r.label}</text>`;
+    const bars = r.values, bh = (rowH - 8) / bars.length;
+    bars.forEach((b, j) => {
+      const x1 = Math.min(x(0), x(b.v)), w = Math.abs(x(b.v) - x(0));
+      s += `<rect x="${x1}" y="${y0 + 4 + j * bh}" width="${Math.max(w, 1)}" height="${bh - 1}" rx="2" fill="${b.c}" data-tip="${b.tip}"/>`;
+      if (opt.label) s += `<text x="${b.v < 0 ? x(0) + 6 : x1 + w + 4}" y="${y0 + 4 + j * bh + bh / 2 + 4}" text-anchor="start" style="fill:var(--text-primary)">${opt.label(b.v)}</text>`;
+    });
+  });
+  if (opt.ref != null) s += `<line x1="${x(opt.ref)}" x2="${x(opt.ref)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-primary)" stroke-dasharray="4 3"/>`;
+  svg.style.height = H + "px"; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  analysisTip(svg, tip);
+}
+function lines24(id, series, opt) {
+  const [svg, tip] = withTip(id), W = svg.clientWidth || 500, H = 200, m = { l: 40, r: 12, t: 10, b: 24 };
+  const ymax = opt.ymax, ymin = opt.ymin || 0, x = h => m.l + h / 23 * (W - m.l - m.r), y = v => H - m.b - (v - ymin) / (ymax - ymin) * (H - m.t - m.b);
+  let s = "";
+  for (const v of opt.ticks) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v} %</text>`;
+  for (let h = 0; h < 24; h += 3) s += `<text x="${x(h)}" y="${H - 6}" text-anchor="middle">${pad(h)}</text>`;
+  for (const se of series) s += `<path d="${se.v.map((v, h) => (h ? "L" : "M") + x(h).toFixed(1) + "," + y(v).toFixed(1)).join("")}" fill="none" stroke="${se.c}" stroke-width="2.2"/>`;
+  const cw = (W - m.l - m.r) / 23;
+  for (let h = 0; h < 24; h++) s += `<rect x="${x(h) - cw / 2}" y="${m.t}" width="${cw}" height="${H - m.t - m.b}" fill="transparent" data-tip="<div class='mono'>${pad(h)}:00 UTC</div>${series.map(se => `<div><span class='sw' style='background:${se.c}'></span> ${se.name}: <b>${se.v[h].toFixed(1)} %</b></div>`).join("")}"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  analysisTip(svg, tip);
+}
+function drawAnalysis() {
+  const A = DATA.analysis;
+  if (!A) { $("anaRow").hidden = true; return; }
+  const g = DATA.grids["100"], f1 = v => (v > 0 ? "+" : "") + v.toFixed(1).replace("-", "−") + " %";
+  $("kLeg").innerHTML = A.groups.map(gr => `<span class="kchip"><i style="background:${KC[gr.cluster]}"></i>${gr.label} · ${gr.cells} squares · ${f1(gr.change_pct)}</span>`).join("");
+  {
+    const [svg, tip] = withTip("kmap"), W = svg.clientWidth || 500, sx = W / (X1 - X0), H = Math.round((Y1 - Y0) * sx);
+    const px = xm => (xm - X0) * sx, py = ym => H - (ym - Y0) * sx;
+    let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--zero)" rx="6"/>`;
+    for (const [k, lines] of Object.entries(DATA.outlines)) for (const ln of lines) s += `<path d="${ln.map((p, i) => (i ? "L" : "M") + px(p[0] * 1000).toFixed(1) + "," + py(p[1] * 1000).toFixed(1)).join("")}" fill="none" stroke="${k === "coasts" ? "var(--outline)" : "var(--border-line)"}" stroke-width="${k === "coasts" ? 0.8 : 0.5}" opacity=".7"/>`;
+    const step = 100000;
+    for (const [ix, iy, c] of A.cells) {
+      const gr = A.groups.find(q => q.cluster === c), lon = (g.lon_edges[ix] + g.lon_edges[ix + 1]) / 2, lat = (g.lat_edges[iy] + g.lat_edges[iy + 1]) / 2;
+      s += `<rect x="${px(X0 + ix * step) + 0.5}" y="${py(Y0 + (iy + 1) * step) + 0.5}" width="${step * sx - 1}" height="${step * sx - 1}" fill="${KC[c]}" opacity=".88" data-tip="<div><b>${gr.label}</b> group</div><div class='muted'>square ${iy * g.nx + ix} · ${lat.toFixed(1)}° N, ${lon.toFixed(1)}° E</div>"/>`;
+    }
+    svg.style.height = H + "px"; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+    analysisTip(svg, tip);
+  }
+  $("kLeg2").innerHTML = A.groups.map(gr => `<span class="lg"><i style="background:${KC[gr.cluster]}"></i>${gr.label}</span>`).join("");
+  const night = A.groups.find(q => q.label === "Night-active"), day = A.groups.find(q => q.label === "Daytime");
+  $("kNote").textContent = `The ${A.cells.length} 100 km squares with at least 2,000 detections in April 2019. Night-active squares (cargo hubs, UTC+2/+3 time zones) had ${night.night_share_pct.toFixed(0)} % of their detections at 00–06 UTC, daytime squares ${day.night_share_pct.toFixed(0)} %.`;
+  const ymax = Math.ceil(Math.max(...Object.values(A.profiles).flat()) + 0.5);
+  lines24("kprof", A.groups.map(gr => ({ name: gr.label, c: KC[gr.cluster], v: A.profiles[String(gr.cluster)] })), { ymax, ticks: [0, Math.round(ymax / 2), ymax] });
+  const sil = Object.entries(A.silhouette);
+  $("kSil").innerHTML = `Share of the group's daily detections per UTC hour. Number of groups chosen by silhouette score: ${sil.map(([k, v]) => `k=${k}: <b${+k === A.k ? ' style="color:var(--text-primary)"' : ""}>${v.toFixed(2)}</b>`).join(" · ")}. The best, k = ${A.k}, is still weak, so the groups overlap.`;
+  hbars("rob", A.robust.map((r, i) => ({ label: r.name, values: [{ v: r.change, c: i ? "var(--series-2020)" : "var(--text-secondary)", tip: `<b>${r.name}</b><div>${f1(r.change)} · ${r.share.toFixed(0)} % of April 2019 detections</div>` }] })),
+    { lo: -100, hi: 0, ticks: [-100, -75, -50, -25, 0], tick: v => v ? v.toString().replace("-", "−") + " %" : "0", ref: A.official["EUROCONTROL network (NOR 2020)"], label: v => f1(v), left: 230, rowH: 28 });
+  hbars("fleet", A.fleet.map(r => ({ label: r.name, values: [
+      { v: r.s2019, c: "var(--series-2019)", tip: `<b>${r.name}</b><div>April 2019: ${r.s2019.toFixed(1)} % of connections</div>` },
+      { v: r.s2020, c: "var(--series-2020)", tip: `<b>${r.name}</b><div>April 2020: ${r.s2020.toFixed(1)} % of connections</div>` }] })),
+    { lo: 0, hi: 75, ticks: [0, 25, 50, 75], tick: v => v + " %", label: v => v.toFixed(0) + " %", left: 175, rowH: 30 });
+  $("fleetNote").textContent = `Share of first–last connections inside the study area by aircraft class (${fmt(A.connections["2019"])} in 2019, ${fmt(A.connections["2020"])} in 2020). Airliners fell from about 69 % to 24 %; helicopters, business jets, cargo wide-bodies and aircraft without a type code gained share.`;
+  lines24("hub", [{ name: "April 2019", c: "var(--series-2019)", v: A.hub["2019"] }, { name: "April 2020", c: "var(--series-2020)", v: A.hub["2020"] }], { ymin: 40, ymax: 75, ticks: [40, 50, 60, 70] });
+  const sig = p => p == null ? "–" : p < 1e-4 ? "< 0.0001" : p.toFixed(3);
+  $("tests").innerHTML = `<table class="t"><thead><tr><th class="l">Test</th><th class="l">Question</th><th>Statistic</th><th>p</th><th>Effect</th></tr></thead><tbody>${A.tests.map(t =>
+    `<tr><td class="l">${t.test}</td><td class="l">${t.question}</td><td>${t.stat >= 1000 ? fmt(t.stat) : t.stat.toFixed(1)}</td><td class="${t.p != null && t.p < 0.05 ? "ok" : ""}">${sig(t.p)}</td><td>${t.effect.startsWith("rank") ? "r" : t.effect} = ${t.es.toFixed(2).replace("-", "−")}</td></tr>`).join("")}</tbody></table>`;
+}
+sizeMap(); render(); drawBaseline(); drawAnalysis();
+addEventListener("resize", () => { sizeMap(); render(); drawBaseline(); drawAnalysis(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 </script>
 </body>

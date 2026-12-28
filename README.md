@@ -4,12 +4,12 @@
 
 ## Start here
 
-- **Report:** `report/REPORT.pdf` (source: `report/REPORT.md`): research questions, methods, results and limitations.
-- **Presentation:** `presentation/IDAV_presentation.pptx`, demo script `presentation/DEMO_SCRIPT.md`, backup screen recording `presentation/dashboard_demo.webm`.
+- **Report:** `report/REPORT.pdf` (source: `report/REPORT.md`): introduction, related work, dataset analysis, models, implementation, results, discussion, future work and conclusion, with every figure analysed.
+- **Presentation:** `presentation/IDAV_presentation.pptx` (10 slides, 7½ minutes, four presenters; spoken text in the speaker notes), defence script `presentation/DEMO_SCRIPT.md`, dashboard demo video `presentation/dashboard_demo.webm`.
 - **Dashboard (CoSky):** open `dashboard/index.html` in a browser. It needs no installation or server. See `dashboard/README.md` for how to rebuild it.
 - **Main result:** recorded air traffic over Europe fell by 86.8 % (95 % CI 85.9–87.8 %) from April 2019 to April 2020; EUROCONTROL reports −88.2 %. Against a seasonal baseline model of the traffic expected without COVID-19, the drop is 87.6 % (95 % CI 86.6–88.5 %), starting on 11 March 2020 (notebook 06).
 
-**Scope:** Europe only. OpenSky's volunteer receivers are densest in Europe, EUROCONTROL gives an official benchmark to check against, and European lockdowns started in the same week, so April 2020 is one clear lockdown month. See `report/REPORT.md`, Section 2, *Why only Europe*.
+**Scope:** Europe only. OpenSky's volunteer receivers are densest in Europe, EUROCONTROL gives an official benchmark to check against, and European lockdowns started in the same week, so April 2020 is one clear lockdown month. See `report/REPORT.md`, Section 3.1, *Why only Europe*.
 
 The CoSky plane icon is by Freepik from [flaticon.com](https://www.flaticon.com).
 
@@ -38,7 +38,7 @@ outputs/                   everything the notebooks write
   statistics/                notebook 05
   seasonal_baseline/         notebook 06
 dashboard/                 index.html (open in a browser) and its build scripts
-report/                    REPORT.pdf and REPORT.md
+report/                    REPORT.pdf, REPORT.md and figures/ (dashboard screenshots)
 presentation/              slides, demo script, backup video
 docs/                      DATA_DICTIONARY.md (every column), VERIFICATION.md (checks)
 scripts/                   verify_exports.py, make_submission.py

@@ -1,7 +1,3 @@
-"""Build dashboard/index.html from the tables in outputs/analysis_outputs/ (and outputs/evaluation/top_airports.csv).
-
-Usage: python dashboard/build_dashboard.py
-"""
 import base64
 import json
 from pathlib import Path
@@ -29,7 +25,6 @@ def main():
     region = pd.read_csv(OUT / "europe_hours.csv", parse_dates=["utc_hour"]).set_index("utc_hour")
     assert region.index.equals(HOURS), "europe_hours.csv must hold the 1,440 April hours in order"
 
-    # join on both keys
     joined = counts.merge(cells, on=["grid_km", "cell_id"], how="left", validate="many_to_one", indicator=True)
     assert joined["_merge"].eq("both").all()
 
@@ -43,7 +38,6 @@ def main():
         assert len(geo) == nx * ny and (geo.cell_id.to_numpy() == np.arange(nx * ny)).all()
         assert (geo.x_min_m == X0 + geo.ix * step).all() and (geo.y_min_m == Y0 + geo.iy * step).all()
 
-        # EPSG:6933 is cylindrical, so lon depends only on x and lat only on y
         lon_edges, _ = inverse.transform(X0 + np.arange(nx + 1) * step, np.full(nx + 1, Y0))
         _, lat_edges = inverse.transform(np.full(ny + 1, X0), Y0 + np.arange(ny + 1) * step)
         corner_lon, corner_lat = inverse.transform(geo.x_max_m.to_numpy(), geo.y_max_m.to_numpy())
@@ -57,11 +51,9 @@ def main():
         assert ac.max() < 256 and ev.max() < 256 and (ac >= 1).all()
         offsets = np.searchsorted(g.h.to_numpy(), np.arange(len(HOURS) + 1)).astype("<u4")
 
-        # cell events must add up to the regional total in every hour
         ev_by_hour = np.bincount(g.h.to_numpy(), weights=ev, minlength=len(HOURS))
         assert (ev_by_hour == region.endpoint_events.to_numpy()).all()
 
-        # monthly aircraft presences per cell and year, for the change view
         year = g.utc_hour.dt.year.to_numpy()
         pres = {y: np.bincount(g.cell_id.to_numpy()[year == y], weights=ac[year == y], minlength=nx * ny).astype("<u4")
                 for y in (2019, 2020)}
@@ -75,7 +67,6 @@ def main():
             lon_edges=[round(v, 4) for v in lon_edges], lat_edges=[round(v, 4) for v in lat_edges],
         )
 
-    # altitude bands, coverage proxy, altitude histogram and example flights (notebooks 03 and 05)
     bands = ["up_to_1000_m", "1000_to_3000_m", "above_3000_m", "missing"]
     by_band = pd.read_parquet(OUT / "europe_cell_hours_by_altitude.parquet")
     by_band["h"] = hour_index.loc[by_band.utc_hour].to_numpy()
@@ -110,19 +101,16 @@ def main():
                             km=round(f.distance_km, 1), hours=round(f.elapsed_h, 2), t1=f.time_utc_first, t2=f.time_utc_last,
                             x1=round(x1), y1=round(y1), x2=round(x2), y2=round(y2)))
 
-    # reference cell: 100 km, cell 786, 2019-04-15 14:00 UTC -> 42 / 45
     ref = joined.loc[joined.grid_km.eq(100) & joined.cell_id.eq(786)
                      & joined.utc_hour.eq(pd.Timestamp("2019-04-15 14:00", tz="UTC"))]
     assert (int(ref.distinct_aircraft.iloc[0]), int(ref.endpoint_events.iloc[0])) == (42, 45)
 
     outlines = {}
-    # Natural Earth 1:50m outlines (dashboard/make_outlines.py) if present, else the coarse Basemap ones
     ctx = ROOT / "dashboard" / "outlines_50m.json"
     if not ctx.exists():
         ctx = OUT / "map_context.json"
     if ctx.exists():
         raw = json.loads(ctx.read_text())
-        # metres -> km
         outlines = {k: [[[round(x / 1000), round(y / 1000)] for x, y in line] for line in v] for k, v in raw.items()}
 
     airports = []
@@ -134,7 +122,6 @@ def main():
             airports.append(dict(icao=row.icao, x=round(x), y=round(y), e2019=int(row.endpoints_2019),
                                  e2020=int(row.endpoints_2020)))
 
-    # seasonal baseline (notebook 06): expected vs observed daily endpoint events, March-April 2020
     baseline = None
     sb = ROOT / "outputs" / "seasonal_baseline"
     if (sb / "key_results.json").exists():
@@ -150,7 +137,42 @@ def main():
                         mape=key["backtest_feb2020"]["Daily endpoint events"]["mape_pct"],
                         coverage=key["backtest_feb2020"]["Daily endpoint events"]["interval_coverage_pct"])
 
+    analysis = None
+    ev_dir, rs_dir, st_dir = ROOT / "outputs" / "evaluation", ROOT / "outputs" / "regional_studies", ROOT / "outputs" / "statistics"
+    if (ev_dir / "key_results.json").exists() and (rs_dir / "fleet_composition.csv").exists():
+        ek = json.loads((ev_dir / "key_results.json").read_text())
+        cc = pd.read_csv(ev_dir / "cell_clusters.csv")
+        c100 = joined.loc[joined.grid_km.eq(100) & joined.utc_hour.dt.year.eq(2019) & joined.cell_id.isin(cc.cell_id)]
+        prof = (c100.assign(hod=c100.utc_hour.dt.hour).pivot_table(index="cell_id", columns="hod", values="endpoint_events",
+                                                                  aggfunc="sum", fill_value=0).reindex(columns=range(24), fill_value=0))
+        prof = prof.div(prof.sum(axis=1), axis=0).join(cc.set_index("cell_id").cluster)
+        profiles = {str(k): (100 * g.drop(columns="cluster").mean()).round(3).tolist() for k, g in prof.groupby("cluster")}
+        groups = ek["clusters"]["groups"]
+        for g in groups:
+            g["label"] = "Night-active" if g["night_share_pct"] > 15 else "Daytime"
+        rob = pd.read_csv(ev_dir / "coverage_robustness.csv")
+        fleet = pd.read_csv(rs_dir / "fleet_composition.csv").pivot(index="class", columns="year", values="share_pct")
+        fleet = fleet.loc[fleet[2019].sort_values(ascending=False).index]
+        hub = pd.read_csv(rs_dir / "hourly_concentration.csv")
+        hub = hub.loc[hub.grid_km.eq(100)].sort_values(["year", "hour_utc"])
+        tests = pd.read_csv(st_dir / "statistical_tests.csv")
+        tests = tests.loc[~tests.test.str.startswith("Spearman")]
+        routes = pd.read_csv(rs_dir / "route_selection.csv").set_index("year")
+        analysis = dict(
+            k=ek["clusters"]["k"], silhouette=ek["clusters"]["silhouette"], groups=groups, profiles=profiles,
+            cells=[[int(r.ix), int(r.iy), int(r.cluster)] for r in cc.itertuples()],
+            robust=[dict(name=r.subset, change=round(r.change_pct, 1), share=round(r.share_of_2019_pct, 1)) for r in rob.itertuples()],
+            official=ek["official"],
+            fleet=[dict(name=c, s2019=round(float(fleet.loc[c, 2019]), 1), s2020=round(float(fleet.loc[c, 2020]), 1)) for c in fleet.index],
+            hub={str(y): g.baseline_hub_share_pct.round(1).tolist() for y, g in hub.groupby("year")},
+            connections={str(y): int(routes.loc[y, "intercell_connections"]) for y in routes.index},
+            tests=[dict(test=r.test, question=r.question, stat=float(r.statistic),
+                        p=None if pd.isna(r.p_value) else float(r.p_value), es=float(r.effect_size), effect=r.effect, n=int(r.n))
+                   for r in tests.itertuples()],
+        )
+
     data = dict(
+        analysis=analysis,
         baseline=baseline,
         bounds=[X0, X1, Y0, Y1],
         region=dict(ac=region.distinct_aircraft.astype(int).tolist(), ev=region.endpoint_events.astype(int).tolist()),

@@ -1,39 +1,36 @@
-# Presentation and live demo script
+# Defence script
 
-**Total time:** about 15 minutes (11 slides, then a 4-minute dashboard demo, then questions).
+**Time limit:** 10 minutes in total including questions, so the talk is **7½ minutes** with about 2½ minutes left for questions. Conference style: results and reasoning, no code.
 **Files:**
-- slides: `IDAV_presentation.pptx`
-- dashboard: `../dashboard/index.html` (open in Chrome, Firefox or Edge; works offline, but the dark Tabler style needs internet)
-- backup video if the live demo fails: `dashboard_demo.webm` (72 s, silent; follows steps 1–10 below)
+- slides: `IDAV_presentation.pptx` (10 slides; the full spoken text for each slide is in its speaker notes)
+- dashboard: `../dashboard/index.html` (Chrome, Firefox or Edge; works offline, but the dark Tabler style needs internet)
+- demo video: `dashboard_demo.webm`. It is the safest option for slide 9. If the live demo is used, follow the five steps below.
 
 ## Who presents what
 
-| Slides | Presenter | Topic |
-|---|---|---|
-| 1–2 | Faris (Data Lead) | Question, dataset, what endpoints can and cannot show |
-| 2 (pipeline line) | Omar (Cleaning Lead) | Cleaning rules, 0.02 % removed, gap-rule sensitivity (report Appendix C) |
-| 3–4, 6–7 | Harun (Analysis Lead) | Size of the drop, daily cycle, where it fell |
-| 5 | Tarik (Dashboard and Coverage-Bias Lead) | Seasonal baseline model: expected vs observed traffic, backtest, onset 11 March |
-| 8–11 + demo | Tarik (Dashboard and Coverage-Bias Lead) | Coverage robustness, tests, MAUP, dashboard, conclusion |
+Each member presents the part they built.
 
-## Demo (about 4 minutes)
+| Slides | Presenter | Topic | Time |
+|---|---|---|---|
+| 1–2 | Faris (Data Lead) | Title, problem and motivation, why only Europe | 1:10 |
+| 3 | Omar (Cleaning Lead) | Data: two points per flight, cleaning, pipeline | 0:50 |
+| 4–5 | Harun (Analysis Lead) | Equal-area grids, hotspots, reference check; daily rhythm | 1:30 |
+| 6 | Tarik | Size of the drop and the seasonal baseline model | 0:45 |
+| 7 | Faris | Uneven drop, aircraft types, Norway (regional studies) | 0:45 |
+| 8–10 | Tarik (Dashboard and Coverage-Bias Lead) | Coverage robustness, CoSky demo, conclusion | 2:30 |
+| | | **Total** | **7:30** |
 
-1. **Open the page.** Default: 15 April 2019, 14:00 UTC, 50 km squares, aircraft per hour. Hover a few squares.
-   *Say:* "Each square is 50 × 50 km on an equal-area grid. An empty square means 0 recorded detections, not 0 aircraft: we only see where flights start and end."
-2. **Open "More options" and click "Reference check (cell 786)".** The map switches to 100 km and the details card shows 42 aircraft / 45 detections; "Source and exact bounds" shows the exact parquet query.
-   *Say:* "Every number on the page comes from one row of a saved table, and the line under the map confirms that the squares add up to the Europe total."
-3. **Switch the year to 2020.** The "Same hour in 2019" card shows the same weekday a year earlier: about −90 %. Switch back to 2019.
-4. **Switch the square size 50 → 200 → 100 km.** The check under the map stays green; the pattern stays, but the detail changes (MAUP).
-5. **Press ▶ Play.** Watch the morning wave over western Europe; press Pause.
-6. **More options → Altitude "≤ 1 km", then "> 3 km", then "All".**
-   *Say:* "Low detections are take-offs and landings near receivers; high ones are where coverage is poor."
-   Tick **"Hatch areas with poor low-level coverage"**: hatched squares are where even the lowest 5 % of detections are above 3 km (eastern Europe and the sea).
-7. **Pick an example flight** (More options).
-   *Say:* "The dashed line just joins the two detections; it is not the route flown."
-8. **Switch "Map shows" to "Change 2019→2020".** Grey is the European average, blue a smaller drop (cargo hubs, Norway), orange a larger one (southern Europe).
-9. **Click a square.** The average-day chart on the right switches to that square, 2019 vs 2020. Click it again to go back to all of Europe.
-10. **Scroll to the "COVID-19 effect" card below the map.** Hover the chart: actual traffic (orange) follows the expected line until 11 March, then falls far below the 95 % range.
-   *Say:* "Compared with the traffic our seasonal model expected without COVID-19, April 2020 was 87.6 % lower, and the drop began on 11 March."
+Handovers: Faris → Omar ("Now Omar explains the data.") → Harun → Tarik ("Now Tarik with the main result.") → Faris → Tarik.
+
+Rehearse with a timer once. If a run goes over 8 minutes, cut the second half of the notes on slides 2 and 7 first; never cut the demo.
+
+## Demo on slide 9 (about 85 s)
+
+1. **Map.** The page opens at 15 April 2019, 14:00 UTC, 50 km squares. Hover London. Switch the year to 2020: the map almost empties, and the third card shows about −90 %.
+2. **Play.** Press ▶ Play and let the morning wave run for a few seconds, then pause.
+3. **Change map.** Switch "Map shows" to "Change 2019→2020": blue squares fell less than Europe (cargo hubs, Norway), orange more (southern Europe).
+4. **COVID-19 effect.** Scroll to the card below the map: actual traffic follows the expected line until 11 March, then falls far below it, −87.6 %.
+5. **Models & analysis.** Scroll once more: the two k-means groups, the receiver check and the aircraft mix. *Say:* "Everything runs offline from one file, and every number is checked live against its source table."
 
 ## Likely questions
 
@@ -44,20 +41,23 @@
   - Equal-area grid: one European rectangle keeps the dashboard small (4,608 cells at 50 km); a global 50 km grid would be ~200,000 cells, mostly empty ocean.
   - Practical problems: downloading the large worldwide files failed several times, and loading all worldwide rows at once was too heavy for our laptops, so the code reads the files in chunks and keeps only Europe.
   - A global version is possible with the same code; it is listed as future work.
-- **Is the drop caused by fewer receivers?**
+- **Is the drop caused by fewer receivers?** (Tarik)
   - The coverage-robust subsets all give −84.5 % to −91.3 %.
-  - The result matches EUROCONTROL within 1.5 points.
-- **Why do distinct aircraft per day fall only 76 %?**
-  - The aircraft that kept flying flew fewer times per day.
-  - Per hour, distinct aircraft fall like the flights (−88 %).
-- **Why not Tableau or Power BI?**
-  - A single offline HTML file needs no licence or install.
-  - It shows the source row of every number and checks the totals live.
-- **What does the grid size change?**
+  - The result matches EUROCONTROL within 1.5 points, and the baseline, which absorbs receiver growth, gives a slightly larger drop.
+- **Isn't April 2019 a poor reference? Traffic grows every year.** (Tarik)
+  - Yes, so the seasonal model predicts the April 2020 traffic expected without COVID-19: 5.9 % above April 2019. Observed is 87.6 % below expected (CI 86.6–88.5 %).
+  - On the unseen February 2020 it had 3.7 % daily error, and 93 % of the days fell inside the 95 % interval.
+- **How did you clean the data?** (Omar)
+  - Seven rules, applied in order; each removed endpoint is counted under the first rule that removes it. In total 1,358 of 6,436,014 endpoints were removed (0.02 %).
+  - Endpoints of the same aircraft at the same time with different positions are dropped; identical ones are merged.
+- **What does the grid size change?** (Harun)
   - Rankings stay the same (Spearman ρ ≥ 0.9998).
-  - Hotspot areas change (Jaccard 0.17–0.40), so hotspot claims always name the grid.
-
-- **Isn't April 2019 a poor reference? Traffic grows every year.**
-  - Yes, so notebook 06 models the April 2020 traffic expected without COVID-19 (year, month, weekday and holiday effects, trained on Jan–Apr 2019 and Jan–Feb 2020). Expected April 2020 is 5.9 % above April 2019; observed is 87.6 % below expected (CI 86.6–88.5 %).
-  - The model predicted the unseen February 2020 with 3.7 % daily error, and 27 of 29 days fell inside the 95 % interval.
-  - The year effect also absorbs growth of the receiver network, so it is a second coverage check.
+  - Hotspot areas change (Jaccard 0.17–0.40), so hotspot claims always name the grid. 100 km is the main scale: it keeps three quarters of the squares occupied even in 2020.
+- **Why did Norway fall least?** (Faris)
+  - The busiest 2020 connections were Norwegian domestic flights and offshore helicopter flights to the North Sea (the S-92 helicopter is the sixth most common type in 2020). These were essential services.
+- **What does k-means show?** (Tarik)
+  - Two weak groups (silhouette 0.28): night-active squares (cargo hubs, UTC+2/+3 zones) fell 83.7 %, daytime squares 89.8 %. Per square the difference is not significant (Mann–Whitney p = 0.29), so the resilience belongs to a few big cargo hubs.
+- **Why do distinct aircraft per day fall only 76 %?**
+  - The aircraft that kept flying flew fewer times per day. Per hour, distinct aircraft fall like the flights (−88 %).
+- **Why not Tableau or Power BI?** (Tarik)
+  - A single offline HTML file needs no licence or install, shows the source of every number and checks the totals live.
